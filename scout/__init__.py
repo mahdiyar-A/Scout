@@ -1,0 +1,1 @@
+"""Scout prospect research pipeline."""

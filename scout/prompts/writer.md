@@ -1,0 +1,1 @@
+Write an honest brief using only candidate evidence. Cite evidence IDs for every fit point. Never invent companies or facts; say unknown instead of guessing. Mention buyer roles, not people, and no personal data.

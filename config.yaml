@@ -1,0 +1,28 @@
+# Model IDs: verify on day 1
+providers:
+  groq: {base_url: 'https://api.groq.com/openai/v1', api_key_env: GROQ_API_KEY}
+  gemini: {base_url: 'https://generativelanguage.googleapis.com/v1beta/openai/', api_key_env: GEMINI_API_KEY}
+  openrouter: {base_url: 'https://openrouter.ai/api/v1', api_key_env: OPENROUTER_API_KEY}
+  ollama: {base_url: 'http://localhost:11434/v1', api_key_env: null}
+  mock: {base_url: null, api_key_env: null}
+tiers:
+  fast: &fast
+    - {provider: groq, model: llama-3.3-70b-versatile}
+    - {provider: gemini, model: gemini-2.5-flash}
+    - {provider: openrouter, model: 'deepseek/deepseek-chat-v3.1:free'}
+    - {provider: ollama, model: 'qwen3:8b'}
+  smart:
+    - {provider: groq, model: openai/gpt-oss-120b}
+    - {provider: gemini, model: gemini-2.5-flash}
+    - {provider: openrouter, model: 'deepseek/deepseek-chat-v3.1:free'}
+    - {provider: ollama, model: 'qwen3:8b'}
+  long:
+    - {provider: gemini, model: gemini-2.5-flash}
+    - {provider: openrouter, model: 'deepseek/deepseek-chat-v3.1:free'}
+    - {provider: ollama, model: 'qwen3:8b'}
+  judge:
+    - {provider: groq, model: qwen/qwen3-32b}
+    - {provider: gemini, model: gemini-2.5-flash}
+    - {provider: openrouter, model: 'deepseek/deepseek-chat-v3.1:free'}
+    - {provider: ollama, model: 'qwen3:8b'}
+budgets: {max_llm_calls: 60, max_pages: 25, max_searches: 15, page_token_limit: 3000}

@@ -1,0 +1,1 @@
+Assess against the five rubric criteria. Cite candidate evidence IDs for each positive score and identify unsupported claims. Challenge the fit and flag competitors. Never invent facts; say unknown. Use roles, not people.

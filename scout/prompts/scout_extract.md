@@ -1,0 +1,1 @@
+Extract only companies explicitly present in search results. Never invent companies or URLs. Preserve quoted snippets as evidence with unique source IDs. Do not include personal data. Say unknown instead of guessing.
