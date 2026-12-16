@@ -3,7 +3,7 @@
 > A team of AI agents that reads a founder's product, finds the companies most likely to buy it, and hands the founder a short, sourced brief on why each one fits. The founder decides; Scout does the digging.
 
 Hackathon: **AI Agents for Founders Challenge, HETIC 2026** (https://ai-agents-founders-hetic-26.devpost.com/)
-Team: Mahdiyar (build lead) and Daniel (content, evaluation, submission).
+Team: Mahdiyar (core pipeline, model router, app) and Daniel (Signals agent, export, playbooks, evals and CI). Both write production code; see section 12.
 Written: 16 Dec 2026.
 
 ---
@@ -20,13 +20,13 @@ These come straight from the Devpost page and rules. Each one changes a design d
 | Show **reasoning or sources**. | Every claim about a prospect carries a URL and a quoted snippet. Unsourced claims are flagged in red. |
 | No third-party personal data without legal basis (GDPR, French law). | Scout targets **companies and roles, not named people**. No emails, no personal profiles scraped. |
 | Judges must be able to **test at no cost**. | Public deployed link + "bring your own free key" + a **Replay mode** that shows a full cached run even if every API is rate-limited. |
-| Submit: video (3 min max), public repo, architecture diagram, AI Disclosure, Time-Saved Report, Human Judgment section, Responsible AI section. | Daniel owns these documents (see `DANIEL_TASKS.md`). |
+| Submit: video (3 min max), public repo, architecture diagram, AI Disclosure, Time-Saved Report, Human Judgment section, Responsible AI section. | Done together after code freeze on Thu 18 Dec (section 10). |
 
 ### Judging weights and how we win each one
 
 | Criterion | Weight | Our play |
 |---|---|---|
-| Business value & time saved | 25% | One sharp task: "from product to a qualified, sourced prospect shortlist with a brief for each". Measured baseline vs Scout timing study (Daniel). |
+| Business value & time saved | 25% | One sharp task: "from product to a qualified, sourced prospect shortlist with a brief for each". Measured baseline vs Scout timing study (both, after freeze). |
 | Human judgment by design | 20% | Three checkpoints, a built-in devil's advocate on every prospect, "assumptions I made" panel, and "questions to validate on the first call". Scout makes the founder think, not just click. |
 | Agent design & reliability | 20% | Typed JSON contracts between agents, schema validation with retry, model fallback chain, caching, budget guard, golden-set evals, visible run trace. |
 | Frugality & accessibility | 15% | 100% free tiers, a token/call counter per run, page truncation, caching, runs locally on Ollama with zero keys. |
@@ -37,7 +37,7 @@ These come straight from the Devpost page and rules. Each one changes a design d
 
 ## 1. The problem and the one task we automate
 
-Early founders know their product, but not **who exactly to sell to first**. The manual loop is: guess a segment, Google for companies, open 20 tabs, read about pages and news, decide if each one fits, then write a note on why. That takes **30 to 45 minutes per qualified prospect** (to be measured by Daniel; see section 9), and most founders do it badly or not at all.
+Early founders know their product, but not **who exactly to sell to first**. The manual loop is: guess a segment, Google for companies, open 20 tabs, read about pages and news, decide if each one fits, then write a note on why. That takes **30 to 45 minutes per qualified prospect** (to be measured; see section 9), and most founders do it badly or not at all.
 
 **Scout's task:** turn a product description into a ranked shortlist of 10 to 20 real companies, each with evidence and a one-page "why you fit" brief, in about 10 minutes of founder time.
 
@@ -81,12 +81,13 @@ flowchart LR
     PB[(Industry Playbooks<br/>YAML)] --> A2
     CPA --> A2[Segment Strategist<br/>builds queries]
     A2 --> A3[Prospect Scout<br/>search + read pages]
-    A3 --> A4[Fit Judge + Devil's Advocate]
+    A3 --> A6[Signals agent<br/>timing triggers]
+    A6 --> A4[Fit Judge + Devil's Advocate]
     A4 --> CPB{{Checkpoint B<br/>approve / reject}}
     CPB -->|rejection reasons| A4
     CPB --> A5[Brief Writer]
     A5 --> CPC{{Checkpoint C<br/>edit + export}}
-    CPC --> OUT[Markdown / PDF briefs]
+    CPC --> OUT[Briefs, PDF, pitch deck]
 
     subgraph Tools
       S1[Tavily free / DuckDuckGo]
@@ -118,6 +119,7 @@ Each agent is a Python function with a typed input and output (Pydantic models).
 | 2 | **Segment Strategist** | `ProductProfile` + matching playbooks | 3 to 5 `Segment`s: name, why, playbook used, buyer roles, buying signals, red flags, 4 to 6 search queries each, `challenge_questions[]` | Smart |
 | 3 | **Prospect Scout** | chosen `Segment`s | `Candidate[]`: company name, website, country, size hint, evidence snippets with URLs | Fast (extraction), long-context model for page reading |
 | 4 | **Fit Judge** | `ProductProfile`, `Segment`, `Candidate` | `FitAssessment`: score per rubric item, total, evidence per score, `devils_advocate`, `confidence`, `unsupported_claims[]` | Smart, **different model family from the Scout** (independent check) |
+| 3b | **Signals agent** (Daniel) | `Candidate` + segment + playbook signals | extra `Evidence[]` about hiring, new sites, tenders, funding, regulation | Fast |
 | 5 | **Brief Writer** | approved `Candidate` + `FitAssessment` + profile | `Brief` (sections above, every bullet linked to a source id) | Smart |
 
 The **orchestrator** is plain Python (no heavy framework). It runs the steps, saves every intermediate object to the run folder, and stops at each checkpoint until the UI sends the founder's decision. We avoid LangChain/CrewAI on purpose: fewer moving parts, easier to debug in 2 days, easy for judges to read.
@@ -192,8 +194,13 @@ Scout/
     agents/analyst.py  strategist.py  scout.py  judge.py  writer.py
     orchestrator.py       # runs steps, pauses at checkpoints
     prompts/*.md          # one prompt file per agent
+  scout/agents/signals.py # Signals agent (Daniel)
+  scout/export/           # pitch deck HTML + PDF export (Daniel)
+  scout/playbook_check.py # playbook validator (Daniel)
   playbooks/*.yaml        # industry common sense (Daniel)
   evals/golden/*.json     # demo products + expected answers (Daniel)
+  evals/grade.py          # quality grader (Daniel)
+  .github/workflows/ci.yml# CI (Daniel)
   evals/run_evals.py      # scores pipeline vs golden set
   demo/replay/            # cached full runs for Replay mode
   docs/                   # plan, tasks, submission docs
@@ -207,19 +214,19 @@ Scout/
 - **Hallucination guard:** every candidate website is fetched; if it does not resolve or the company name does not appear on it, the candidate is dropped and shown under "dropped, and why".
 - **Dedup:** by domain, and by fuzzy name match.
 - **Edge cases we handle on purpose:** vague product input (Analyst asks up to 3 clarifying questions instead of guessing); B2C products (Scout says so and switches to communities, retailers or channel partners); regulated sectors (playbook adds compliance caveat); non-English markets (French queries for France, since the jury is Paris-based); zero results (Strategist widens queries once, then reports honestly); competitors in results (flagged, not shown as prospects); huge enterprises for a tiny product (penalised by "ability to buy" and flagged by the devil's advocate).
-- **Golden set evals:** 3 to 5 demo products with expected segments and "must not suggest" examples (Daniel writes them). `evals/run_evals.py` reports: segment overlap, % candidates with valid sources, % unsupported claims, average calls and tokens per run, runtime.
+- **Golden set evals:** 3 to 5 demo products with expected segments and "must not suggest" examples (Daniel). `evals/run_evals.py` reports: segment overlap, % candidates with valid sources, % unsupported claims, average calls and tokens per run, runtime.
 - **Build-time grading loop (Skill Distill):** during development we use Claude (in Claude Code) to grade a sample of Fit Judge outputs against the rubric. Where the open model is weak, we fix the prompt or the playbook, not the model. Results go in the README as before/after numbers.
 
 ---
 
 ## 8. Demo plan (3-minute video)
 
-Scenario products (synthetic, Daniel finalises):
+Scenario products (synthetic; Daniel encodes them in the golden set):
 1. **"SiteSnap"**: drone photo progress reports for mid-size construction contractors in France.
 2. **"ShiftPilot"**: staff scheduling for independent dental and physio clinics.
 3. A B2C edge case to show Scout says "this is not a B2B product, here are channel partners instead".
 
-Video beats (Daniel scripts, Mahdiyar records the screen run):
+Video beats (made together after code freeze):
 - 0:00 to 0:20: the founder's pain, with the measured manual time.
 - 0:20 to 0:50: paste SiteSnap, Checkpoint A, founder rejects one segment and answers a challenge question.
 - 0:50 to 1:40: live search, then Checkpoint B: approve 3, reject 1 as "too big", watch re-rank, click "why?" on one.
@@ -231,7 +238,7 @@ Video beats (Daniel scripts, Mahdiyar records the screen run):
 
 ## 9. Time-Saved method
 
-Daniel times himself (and ideally one more person) doing the task by hand for one demo product: find 5 qualified prospects and write a short note on each. Then the same with Scout, counting only founder time (input, three checkpoints, edits). Report both, per prospect, with the method written down. Expected: about 3 to 4 hours manual vs about 15 minutes with Scout. We report whatever we actually measure.
+One of us times the task doing the task by hand for one demo product: find 5 qualified prospects and write a short note on each. Then the same with Scout, counting only founder time (input, three checkpoints, edits). Report both, per prospect, with the method written down. Expected: about 3 to 4 hours manual vs about 15 minutes with Scout. We report whatever we actually measure.
 
 ---
 
@@ -239,14 +246,14 @@ Daniel times himself (and ideally one more person) doing the task by hand for on
 
 | When | Mahdiyar (+ Claude/Codex) | Daniel (+ his AI agent) |
 |---|---|---|
-| **Tue 16 Dec, morning** | Repo scaffold, `schemas.py`, model router with Groq + Gemini + Ollama, cache, search/reader tools. Get free keys. | Read plan. Playbook template filled for **construction** and **healthcare clinics** first (needed by the demo). |
-| **Tue 16 Dec, afternoon/evening** | Thin slice end to end in CLI: Analyst, Strategist, Scout, Judge, Writer on SiteSnap. | Remaining playbooks (target 8 to 12). Golden set for 3 demo products. Manual baseline timing run. |
-| **Wed 17 Dec, morning** | Streamlit UI with Checkpoints A, B, C; rejection re-ranking; trace and budget meter. | Draft Devpost story, AI Disclosure skeleton, Human Judgment and Responsible AI sections. Video script. |
-| **Wed 17 Dec, afternoon** | Reliability pass (fallbacks, guards, edge cases), evals script, Replay mode, deploy to Streamlit Cloud. | Test the deployed app as a "founder" without help; file bugs as GitHub issues or a list. Find 1 or 2 outside testers for quotes. |
-| **Wed 17 Dec, evening** | Fix bugs from Daniel's test. Run evals, record numbers. | Fill AI Disclosure numbers from the trace. Architecture diagram image export. |
-| **Thu 18 Dec, by 10:00** | **Code freeze.** Final deploy, record demo run. | Edit video (max 3:00), upload to YouTube (unlisted is fine). |
-| **Thu 18 Dec, by 13:00** | README install steps checked on a clean machine. | **Submit on Devpost.** Both check every required field. |
-| 13:00 to 17:00 | Buffer for anything that broke. | Buffer. |
+| **Tue 16 Dec, morning** | Core: schemas, free model router, cache, search/reader tools, 5 agents, orchestrator, offline mock mode. Stubs for Daniel's interfaces on `main`. | Setup. D3: construction + healthcare playbooks (by 14:00). |
+| **Tue 16 Dec, afternoon/evening** | Streamlit app with Checkpoints A, B, C; rejection re-ranking; trace + budget meter. | D1 Signals agent + tests. D3 remaining playbooks + validator. D4 golden set (all by 23:00). |
+| **Wed 17 Dec, morning** | Wire D1 Signals into the pipeline; live runs with free keys; prompt tuning with the build-time grading loop. | D2 pitch deck + PDF export + tests (by 12:00). |
+| **Wed 17 Dec, afternoon** | Wire D2 export into Checkpoint C; reliability pass; Replay mode; deploy to Streamlit Cloud. | D4 grader + CI green (by 18:00). |
+| **Wed 17 Dec, evening** | Merge `daniel`, run evals + grader, fix bugs. | Test the deployed app as a founder; send bug list (by 22:00). |
+| **Thu 18 Dec, by 10:00** | **Code freeze.** | **Code freeze.** |
+| **Thu 18 Dec, 10:00 to 13:00** | Together: demo video, Devpost page and required write-ups (AI Disclosure, Time-Saved, Human Judgment, Responsible AI), submit by 13:00. | Together (same). |
+| 13:00 to 17:00 | Buffer. | Buffer. |
 
 **Cut list if we run late (cut from the bottom first):** PDF export (keep Markdown), rejection re-ranking (keep reject), third demo product, Ollama route, French-language queries. **Never cut:** the three checkpoints, sources on every claim, Replay mode, AI disclosure numbers.
 
@@ -257,33 +264,33 @@ Daniel times himself (and ideally one more person) doing the task by hand for on
 - **Claude Code** (planning, architecture, code review, build-time grading of agent outputs, playbook drafting help).
 - **Codex CLI** for executing coding tasks from the prompt queue in `docs/MAHDIYAR_TASKS.md` (runs via the team's existing `codex_cli_runner.py` workflow).
 - Optional Claude Code plugins, used only where they help: **ECC** (`/plan`, code review, security scan before the repo is public-facing), **Unslop** (UI polish pass on the Streamlit screens). Agent Reach and similar search skills are build-time research helpers only, never part of Scout's runtime.
-- Daniel's own AI agent for playbooks, docs and video script, all human-reviewed.
+- Daniel's own AI coding agent for his modules (Signals agent, export, playbooks, evals, CI), all human-reviewed.
 
 None of these run inside Scout. Scout's runtime is only the free models in section 4.
 
 ---
 
-## 12. Branches and ownership
+## 12. Branches and ownership (production split)
 
-- `main`: always deployable. Only Mahdiyar merges.
-- `mahdiyar`: all application code (see `docs/MAHDIYAR_TASKS.md`).
-- `daniel`: playbooks, golden set, submission docs, video assets (see `docs/DANIEL_TASKS.md`).
+- `main`: always deployable. Mahdiyar merges.
+- `mahdiyar`: core pipeline (model router, tools, Analyst, Strategist, Scout, Judge, Writer, orchestrator) and the Streamlit app. See `docs/MAHDIYAR_TASKS.md`.
+- `daniel`: four production modules behind fixed interfaces. See `docs/DANIEL_TASKS.md`.
+  - **D1** `scout/agents/signals.py`: Signals agent (timing triggers for the Judge and briefs)
+  - **D2** `scout/export/`: 5-slide pitch deck (HTML) and one-page PDF per prospect
+  - **D3** `playbooks/*.yaml` + `scout/playbook_check.py`: industry knowledge + validator
+  - **D4** `evals/golden/`, `evals/grade.py`, `.github/workflows/ci.yml`: golden set, grader, CI
 
-Daniel's files live in folders the code only *reads* (`playbooks/`, `evals/golden/`, `docs/submission/`, `media/`), so the two branches should almost never conflict. Merge `daniel` into `main` at least twice a day.
+Each side only edits its own files. Interfaces are the Pydantic models in `scout/schemas.py` and the function signatures stubbed on `main`. Merge `daniel` into `main` at least twice a day.
 
 ### How the two halves connect (hand-offs)
 
-Both people start at the same time. The work meets at five hand-off points:
-
-| # | When (Paris) | From | To | What is handed over | Why the other side needs it |
+| # | When (Paris) | From | To | What | Why |
 |---|---|---|---|---|---|
-| H1 | Tue 16 Dec 14:00 | Daniel | Mahdiyar | `playbooks/construction.yaml`, `playbooks/healthcare_clinics.yaml` | The Strategist and Judge read them for the two demo products. Until then the code uses test fixtures in `tests/fixtures/`. |
-| H2 | Tue 16 Dec 22:00 | Daniel | Mahdiyar | 3 golden files in `evals/golden/` + the rest of the playbooks | `evals/run_evals.py` and the CLI test runs use them. |
-| H3 | Wed 17 Dec 13:00 | Mahdiyar | Daniel | Deployed app link + screenshots of each checkpoint | Daniel tests it as a founder, times the Scout run, and takes video/gallery shots. |
-| H4 | Wed 17 Dec 20:00 | Daniel | Mahdiyar | `docs/submission/test_notes.md` (bugs, confusing moments) | Mahdiyar fixes them before the freeze. |
-| H5 | Wed 17 Dec 22:00 | Mahdiyar | Daniel | Run trace numbers (calls, tokens, models, minutes per run) from `evals/report.md` | Daniel fills the AI Disclosure and Time-Saved Report with real numbers. |
-
-Final step together: Thu 18 Dec, Mahdiyar records the demo run by 10:00, Daniel edits and uploads the video, and both submit on Devpost by 13:00.
+| H1 | Tue 16 Dec 14:00 | Daniel | Mahdiyar | construction + healthcare playbooks | Strategist and Judge read them for the demo products (until then, `tests/fixtures/`). |
+| H2 | Tue 16 Dec 23:00 | Daniel | Mahdiyar | D1 Signals agent, all playbooks, golden set | Mahdiyar wires Signals between Scout and Judge; evals use the golden set. |
+| H3 | Wed 17 Dec 12:00 | Daniel | Mahdiyar | D2 export | "Download pitch deck / PDF" in Checkpoint C. |
+| H4 | Wed 17 Dec 18:00 | Both | Both | D4 grader + CI from Daniel; deployed link from Mahdiyar | CI guards merges; Daniel tests the live app. |
+| H5 | Wed 17 Dec 22:00 | Daniel | Mahdiyar | bug list from testing the deployed app | Fixed before the 10:00 freeze. |
 
 ---
 
