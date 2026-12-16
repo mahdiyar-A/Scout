@@ -130,10 +130,6 @@ If you add a library, list it in a new file `requirements-daniel.txt` and tell M
 
 To hand over: push to `daniel` and tell Mahdiyar. He merges `daniel` into `main`.
 
-## After code freeze (both together, Thursday 18 Dec)
-
-The Devpost page and demo video are done together after the freeze. They are not part of this coding split.
-
 ## Checklist
 
 - [ ] Setup done, offline pipeline runs on your machine

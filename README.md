@@ -10,8 +10,8 @@ Built for the [AI Agents for Founders Challenge, HETIC 2026](https://ai-agents-f
 
 Planning done, build in progress. See:
 - [`docs/GRAND_PLAN.md`](docs/GRAND_PLAN.md): architecture, agents, models, demo, timeline
-- [`docs/MAHDIYAR_TASKS.md`](docs/MAHDIYAR_TASKS.md): build tasks (code)
-- [`docs/DANIEL_TASKS.md`](docs/DANIEL_TASKS.md): playbooks, evals, submission, video
+- [`docs/MAHDIYAR_TASKS.md`](docs/MAHDIYAR_TASKS.md): Mahdiyar's code: model router, core agents, pipeline, Streamlit app
+- [`docs/DANIEL_TASKS.md`](docs/DANIEL_TASKS.md): Daniel's code: Signals agent, pitch deck + PDF export, industry playbooks + validator, golden test set, grader and CI
 
 ## Free by design
 
