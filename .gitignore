@@ -1,0 +1,24 @@
+# secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# runtime data
+runs/
+*.sqlite
+*.db
+cache/
+
+# os / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

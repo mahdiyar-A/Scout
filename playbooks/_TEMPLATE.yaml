@@ -1,0 +1,37 @@
+# Industry playbook template. Copy to <sector>.yaml and keep every key.
+# The agents read this file at runtime. No real people's names. No invented statistics.
+
+sector: construction                 # lowercase, underscores
+display_name: Construction & Building
+match_keywords:                      # words that route a product/segment to this playbook
+  - construction
+  - contractor
+  - BTP                              # French terms welcome
+sub_segments:                        # typical slices of this industry
+  - name: Mid-size general contractors
+    size_hint: 50-500 employees
+    notes: Run several sites at once; margins are thin.
+buyer_roles:                         # roles, never names
+  - title: Operations Director
+    cares_about: [project delays, margin, subcontractor coordination]
+  - title: HSE Manager
+    cares_about: [site safety, compliance audits]
+buying_signals:                      # public events that suggest timing
+  - New public tender won
+  - Opening of new regional office or new sites
+  - Hiring for project managers or QA roles
+budget_cycle: Per project; larger tools bought at yearly planning (Q4/Q1).
+typical_price_tolerance: "Low hundreds to low thousands EUR per month for SMB tools; per-project pricing often preferred."
+regulation_and_risks:
+  - Strict safety rules; tools touching site safety need audit trails.
+pains:
+  - Progress reporting to clients is manual and slow.
+red_flags:                           # signs a company is NOT a fit
+  - Pure architecture firms (they design, they do not build)
+vocabulary: [site, subcontractor, punch list, chantier, maitre d'ouvrage]
+search_patterns:                     # query templates; {region} and {product_keyword} get filled in
+  - "{region} general contractor new project 2026"
+  - "entreprise BTP {region} recrute conducteur de travaux"
+sources_used:                        # URLs you used to write this file (optional but good)
+  - https://example.org
+reviewed_by_human: false             # set to true after you read every line

@@ -1,0 +1,31 @@
+{
+  "id": "sitesnap",
+  "product_name": "SiteSnap",
+  "product_url": null,
+  "product_description": "What a founder would paste: 3 to 6 sentences about the product, who it is for, price, and country.",
+  "target_country": "France",
+  "constraints": {
+    "company_size": "50-500 employees",
+    "never_suggest": ["Names of competitors or types of companies that must never appear"]
+  },
+  "is_b2b": true,
+  "expected_segments": [
+    {
+      "name": "Mid-size general contractors in France",
+      "playbook": "construction",
+      "why": "One or two sentences."
+    }
+  ],
+  "good_fit_examples": [
+    {
+      "company_type": "Regional general contractor running 5+ sites",
+      "signals": ["Recently won public tenders", "Hiring site managers"],
+      "why_fit": "One sentence."
+    }
+  ],
+  "must_not_suggest": [
+    "Architecture-only firms",
+    "Drone hardware makers (competitors or suppliers)"
+  ],
+  "notes_for_judge": "Anything a reviewer should know when scoring Scout's output."
+}
