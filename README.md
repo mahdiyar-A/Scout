@@ -6,9 +6,10 @@ Paste your product. Scout proposes target segments, searches the public web for 
 
 Built for the [AI Agents for Founders Challenge, HETIC 2026](https://ai-agents-founders-hetic-26.devpost.com/).
 
-## Status
+## Status (updated 16 Dec 2026)
 
-Planning done, build in progress. See:
+**`main` is updated:** the core pipeline and the web app are merged and tested (13 offline tests pass). See [`docs/STATUS.md`](docs/STATUS.md) for what is done, what is pending, and what each person does next.
+
 - [`docs/GRAND_PLAN.md`](docs/GRAND_PLAN.md): architecture, agents, models, demo, timeline
 - [`docs/MAHDIYAR_TASKS.md`](docs/MAHDIYAR_TASKS.md): Mahdiyar's code: model router, core agents, pipeline, Streamlit app
 - [`docs/DANIEL_TASKS.md`](docs/DANIEL_TASKS.md): Daniel's code: Signals agent, pitch deck + PDF export, industry playbooks + validator, golden test set, grader and CI
