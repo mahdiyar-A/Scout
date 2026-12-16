@@ -203,7 +203,7 @@ Scout/
   .github/workflows/ci.yml# CI (Daniel)
   evals/run_evals.py      # scores pipeline vs golden set
   demo/replay/            # cached full runs for Replay mode
-  docs/                   # plan, tasks, submission docs
+  docs/                   # plan and task files
 ```
 
 ---
