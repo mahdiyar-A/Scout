@@ -1,0 +1,15 @@
+sector: construction
+display_name: Construction
+match_keywords: [construction, contractor, BTP]
+sub_segments: [{name: General contractors, size_hint: '50-500', notes: Multiple sites}]
+buyer_roles: [{title: Operations Director, cares_about: [site reporting]}]
+buying_signals: [New projects]
+budget_cycle: Per project
+typical_price_tolerance: unknown
+regulation_and_risks: [Site safety requirements]
+pains: [Manual reporting]
+red_flags: [Architecture only]
+vocabulary: [chantier, subcontractor]
+search_patterns: ['entreprise BTP {region}']
+sources_used: []
+reviewed_by_human: false

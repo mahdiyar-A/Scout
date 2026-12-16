@@ -1,0 +1,154 @@
+[
+  {
+    "id": "7c7ccc5e78ac",
+    "name": "Bati Horizon",
+    "website": "https://synthetic-1.example.com/",
+    "domain": "synthetic-1.example.com",
+    "country": "France",
+    "size_hint": "unknown",
+    "segment_id": "s1",
+    "evidence": [
+      {
+        "source_id": "e1",
+        "url": "https://synthetic-1.example.com/",
+        "title": "Bati Horizon",
+        "snippet": "Fictional regional contractor Bati Horizon opened two construction sites near Lyon."
+      }
+    ],
+    "status": "kept",
+    "drop_reason": null
+  },
+  {
+    "id": "f8098cc45282",
+    "name": "Chantiers du Nord",
+    "website": "https://synthetic-2.example.com/",
+    "domain": "synthetic-2.example.com",
+    "country": "France",
+    "size_hint": "unknown",
+    "segment_id": "s1",
+    "evidence": [
+      {
+        "source_id": "e2",
+        "url": "https://synthetic-2.example.com/",
+        "title": "Chantiers du Nord",
+        "snippet": "Fictional contractor Chantiers du Nord is hiring a site quality lead in Lille."
+      }
+    ],
+    "status": "kept",
+    "drop_reason": null
+  },
+  {
+    "id": "5d07d403566e",
+    "name": "DroneVue",
+    "website": "https://synthetic-3.example.com/",
+    "domain": "synthetic-3.example.com",
+    "country": "France",
+    "size_hint": "unknown",
+    "segment_id": "s1",
+    "evidence": [
+      {
+        "source_id": "e3",
+        "url": "https://synthetic-3.example.com/",
+        "title": "DroneVue",
+        "snippet": "Fictional DroneVue sells drone inspection and photo progress reports for construction sites."
+      }
+    ],
+    "status": "dropped",
+    "drop_reason": "Looks like a competitor"
+  },
+  {
+    "id": "9266a8d1cde3",
+    "name": "Construction directory",
+    "website": "https://www.pagesjaunes.fr/annuaire/construction",
+    "domain": "pagesjaunes.fr",
+    "country": "France",
+    "size_hint": "unknown",
+    "segment_id": "s1",
+    "evidence": [
+      {
+        "source_id": "e4",
+        "url": "https://www.pagesjaunes.fr/annuaire/construction",
+        "title": "Construction directory",
+        "snippet": "Fictional directory listing for construction companies."
+      }
+    ],
+    "status": "dropped",
+    "drop_reason": "Directory or social site, not a company website"
+  },
+  {
+    "id": "e068767b6f38",
+    "name": "Routes Atlantique",
+    "website": "https://synthetic-4.example.com/",
+    "domain": "synthetic-4.example.com",
+    "country": "France",
+    "size_hint": "unknown",
+    "segment_id": "s2",
+    "evidence": [
+      {
+        "source_id": "e1",
+        "url": "https://synthetic-4.example.com/",
+        "title": "Routes Atlantique",
+        "snippet": "Fictional public works firm Routes Atlantique won a road maintenance tender in Nantes."
+      }
+    ],
+    "status": "kept",
+    "drop_reason": null
+  },
+  {
+    "id": "5515026b4e89",
+    "name": "Terra Voirie",
+    "website": "https://synthetic-5.example.com/",
+    "domain": "synthetic-5.example.com",
+    "country": "France",
+    "size_hint": "unknown",
+    "segment_id": "s2",
+    "evidence": [
+      {
+        "source_id": "e2",
+        "url": "https://synthetic-5.example.com/",
+        "title": "Terra Voirie",
+        "snippet": "Fictional public works firm Terra Voirie started a bridge rehabilitation project in Tours."
+      }
+    ],
+    "status": "kept",
+    "drop_reason": null
+  },
+  {
+    "id": "bc60c41599e5",
+    "name": "Immo Rivage",
+    "website": "https://synthetic-6.example.com/",
+    "domain": "synthetic-6.example.com",
+    "country": "France",
+    "size_hint": "unknown",
+    "segment_id": "s3",
+    "evidence": [
+      {
+        "source_id": "e1",
+        "url": "https://synthetic-6.example.com/",
+        "title": "Immo Rivage",
+        "snippet": "Fictional property developer Immo Rivage launched a housing development in Bordeaux."
+      }
+    ],
+    "status": "kept",
+    "drop_reason": null
+  },
+  {
+    "id": "84498d3bbd24",
+    "name": "Cite Nouvelle",
+    "website": "https://synthetic-7.example.com/",
+    "domain": "synthetic-7.example.com",
+    "country": "France",
+    "size_hint": "unknown",
+    "segment_id": "s3",
+    "evidence": [
+      {
+        "source_id": "e2",
+        "url": "https://synthetic-7.example.com/",
+        "title": "Cite Nouvelle",
+        "snippet": "Fictional property developer Cite Nouvelle announced a mixed-use project in Toulouse."
+      }
+    ],
+    "status": "kept",
+    "drop_reason": null
+  }
+]

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "s1",
+    "name": "Regional general contractors",
+    "why": "Fictional demo segment with projects that may need progress reporting.",
+    "playbook": "construction",
+    "buyer_roles": [
+      "operations director"
+    ],
+    "buying_signals": [
+      "New projects",
+      "Hiring operations staff"
+    ],
+    "red_flags": [
+      "No relevant projects",
+      "Competing drone reporting service"
+    ],
+    "search_queries": [
+      "regional entreprise chantiers France projets",
+      "regional société travaux nouveaux projets France",
+      "regional company construction projects France",
+      "regional company project news France"
+    ],
+    "challenge_questions": [
+      "Can this company size support 900 EUR per site per month?",
+      "Is aerial reporting useful enough to replace current workflows?"
+    ]
+  },
+  {
+    "id": "s2",
+    "name": "Public-works firms",
+    "why": "Fictional demo segment with projects that may need progress reporting.",
+    "playbook": "construction",
+    "buyer_roles": [
+      "project director"
+    ],
+    "buying_signals": [
+      "New projects",
+      "Hiring operations staff"
+    ],
+    "red_flags": [
+      "No relevant projects",
+      "Competing drone reporting service"
+    ],
+    "search_queries": [
+      "public entreprise chantiers France projets",
+      "public société travaux nouveaux projets France",
+      "public company construction projects France",
+      "public company project news France"
+    ],
+    "challenge_questions": [
+      "Can this company size support 900 EUR per site per month?",
+      "Is aerial reporting useful enough to replace current workflows?"
+    ]
+  },
+  {
+    "id": "s3",
+    "name": "Property developers",
+    "why": "Fictional demo segment with projects that may need progress reporting.",
+    "playbook": "construction",
+    "buyer_roles": [
+      "development director"
+    ],
+    "buying_signals": [
+      "New projects",
+      "Hiring operations staff"
+    ],
+    "red_flags": [
+      "No relevant projects",
+      "Competing drone reporting service"
+    ],
+    "search_queries": [
+      "developer entreprise chantiers France projets",
+      "developer société travaux nouveaux projets France",
+      "developer company construction projects France",
+      "developer company project news France"
+    ],
+    "challenge_questions": [
+      "Can this company size support 900 EUR per site per month?",
+      "Is aerial reporting useful enough to replace current workflows?"
+    ]
+  }
+]

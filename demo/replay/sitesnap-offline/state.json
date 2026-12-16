@@ -1,0 +1,22 @@
+{
+  "run_id": "sitesnap-offline",
+  "status": "done",
+  "url": null,
+  "constraints": {
+    "company_size": "50-500 employees",
+    "never_suggest": [],
+    "must_not_suggest": [],
+    "target_country": "France"
+  },
+  "decisions": {
+    "7c7ccc5e78ac": {
+      "approve": true
+    },
+    "e068767b6f38": {
+      "approve": true
+    },
+    "f8098cc45282": {
+      "approve": true
+    }
+  }
+}

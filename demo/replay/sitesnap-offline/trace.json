@@ -1,0 +1,177 @@
+{
+  "calls": [
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "fast",
+      "tokens_in": 658,
+      "tokens_out": 132,
+      "latency_ms": 4.83,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "smart",
+      "tokens_in": 940,
+      "tokens_out": 708,
+      "latency_ms": 0.75,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "fast",
+      "tokens_in": 1126,
+      "tokens_out": 376,
+      "latency_ms": 0.95,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "fast",
+      "tokens_in": 1039,
+      "tokens_out": 191,
+      "latency_ms": 0.36,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "fast",
+      "tokens_in": 1041,
+      "tokens_out": 187,
+      "latency_ms": 0.34,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "judge",
+      "tokens_in": 1262,
+      "tokens_out": 268,
+      "latency_ms": 0.67,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "judge",
+      "tokens_in": 1263,
+      "tokens_out": 269,
+      "latency_ms": 0.36,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "judge",
+      "tokens_in": 1262,
+      "tokens_out": 265,
+      "latency_ms": 0.35,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "judge",
+      "tokens_in": 1260,
+      "tokens_out": 267,
+      "latency_ms": 0.37,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "judge",
+      "tokens_in": 1258,
+      "tokens_out": 266,
+      "latency_ms": 0.39,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "judge",
+      "tokens_in": 1261,
+      "tokens_out": 266,
+      "latency_ms": 0.34,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "judge",
+      "tokens_in": 1262,
+      "tokens_out": 265,
+      "latency_ms": 0.35,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "smart",
+      "tokens_in": 1211,
+      "tokens_out": 286,
+      "latency_ms": 0.32,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "smart",
+      "tokens_in": 1213,
+      "tokens_out": 292,
+      "latency_ms": 0.33,
+      "ok": true,
+      "error": null
+    },
+    {
+      "provider": "mock",
+      "model": "mock",
+      "tier": "smart",
+      "tokens_in": 1212,
+      "tokens_out": 288,
+      "latency_ms": 0.32,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "searches": [
+    "regional entreprise chantiers France projets",
+    "regional société travaux nouveaux projets France",
+    "regional company construction projects France",
+    "regional company project news France",
+    "public entreprise chantiers France projets",
+    "public société travaux nouveaux projets France",
+    "public company construction projects France",
+    "public company project news France",
+    "developer entreprise chantiers France projets",
+    "developer société travaux nouveaux projets France",
+    "developer company construction projects France",
+    "developer company project news France"
+  ],
+  "pages": [
+    "https://synthetic-1.example.com/",
+    "https://synthetic-2.example.com/",
+    "https://synthetic-3.example.com/",
+    "https://synthetic-4.example.com/",
+    "https://synthetic-5.example.com/",
+    "https://synthetic-6.example.com/",
+    "https://synthetic-7.example.com/"
+  ]
+}

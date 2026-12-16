@@ -1,0 +1,15 @@
+sector: healthcare_clinics
+display_name: Healthcare clinics
+match_keywords: [clinic, dental, physio]
+sub_segments: [{name: Independent clinics, size_hint: small, notes: Multiple staff}]
+buyer_roles: [{title: Practice Manager, cares_about: [scheduling]}]
+buying_signals: [Hiring staff]
+budget_cycle: Annual
+typical_price_tolerance: unknown
+regulation_and_risks: [Patient privacy]
+pains: [Staff scheduling]
+red_flags: [Hospitals]
+vocabulary: [clinic, practice]
+search_patterns: ['clinique {region}']
+sources_used: []
+reviewed_by_human: false

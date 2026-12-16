@@ -1,0 +1,23 @@
+{
+  "name": "SiteSnap",
+  "one_liner": "Fictional demo: drone photo progress reports for construction sites.",
+  "problem": "Manual progress reporting across sites.",
+  "buyer_type": "b2b",
+  "target_customers": [
+    "Mid-size contractors"
+  ],
+  "price_signal": "unknown",
+  "geography": "France",
+  "constraints": [],
+  "proof_points": [],
+  "open_questions": [],
+  "assumptions": [
+    "Contractors need recurring site reports.",
+    "Drone coverage is permitted at each site.",
+    "Contractors will pay 900 EUR per month per site."
+  ],
+  "clarifying_questions": [
+    "What is the expected price?",
+    "Which sites can be flown legally?"
+  ]
+}
