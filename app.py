@@ -27,10 +27,6 @@ except Exception:
     pass
 
 
-def ss() -> st.session_state.__class__:
-    return st.session_state
-
-
 def init_state() -> None:
     defaults = {"step": 0, "run": None, "log": [], "form": {}, "error": None,
                 "offline": False, "replay": None, "started_at": None}
@@ -134,7 +130,7 @@ def sidebar() -> None:
 def load_replay(folder: Path) -> None:
     try:
         Run = get_run_class()
-        run = Run.load(folder.name, runs_dir=folder.parent) if "runs_dir" in Run.load.__code__.co_varnames else Run.load(str(folder))
+        run = Run.load(folder.name, runs_dir=folder.parent)
         st.session_state.run = run
         st.session_state.replay = folder.name
         status = getattr(run, "status", "checkpoint_b")
@@ -290,7 +286,7 @@ def step_checkpoint_b() -> None:
                      "fit": round(a.total) if a else 0, "confidence": a.confidence if a else "low",
                      "website": c.website, "reject_reason": "", "id": c.id})
     edited = st.data_editor(
-        rows, key="cb_table", hide_index=True, use_container_width=True, disabled=["company", "segment", "fit", "confidence", "website", "id"],
+        rows, key="cb_table", hide_index=True, width="stretch", disabled=["company", "segment", "fit", "confidence", "website", "id"],
         column_config={
             "approve": st.column_config.CheckboxColumn("Approve"),
             "fit": st.column_config.ProgressColumn("Fit", min_value=0, max_value=100, format="%d"),
@@ -410,7 +406,7 @@ def run_trace_panel() -> None:
     with st.expander("Run trace (every AI call, for transparency)"):
         calls = [as_dict(c) for c in run.ctx.trace.calls]
         if calls:
-            st.dataframe(calls, use_container_width=True, hide_index=True)
+            st.dataframe(calls, width="stretch", hide_index=True)
         st.json(trace_totals(run))
 
 

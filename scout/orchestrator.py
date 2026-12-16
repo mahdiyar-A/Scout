@@ -11,14 +11,15 @@ from scout.agents.scout import find_candidates
 from scout.agents.strategist import propose_segments
 from scout.agents.writer import render_markdown, write_brief
 from scout.context import RunContext
+from scout.llm import BudgetExceeded
 from scout.schemas import Brief, Candidate, FitAssessment, ProductProfile, RunTrace, Segment
 
 class Run:
-    def __init__(self, run_id: str | None = None, ctx: RunContext | None = None):
+    def __init__(self, run_id: str | None = None, ctx: RunContext | None = None, runs_dir: str | Path | None = None):
         self.run_id = run_id or uuid.uuid4().hex
-        if not re.fullmatch(r'[A-Za-z0-9_-]+', self.run_id):
+        if not re.fullmatch(r'[A-Za-z0-9_.-]+', self.run_id):
             raise ValueError('Invalid run ID')
-        self.folder = Path(os.getenv('SCOUT_RUNS_DIR', 'runs')) / self.run_id
+        self.folder = Path(runs_dir or os.getenv('SCOUT_RUNS_DIR', 'runs')) / self.run_id
         self.folder.mkdir(parents=True, exist_ok=True)
         self.ctx = ctx or RunContext()
         self.status = 'new'
@@ -35,8 +36,8 @@ class Run:
         for name, value in data.items():
             (self.folder / f'{name}.json').write_text(json.dumps(value, indent=2, ensure_ascii=False), encoding='utf-8')
     @classmethod
-    def load(cls, run_id: str) -> 'Run':
-        run = cls(run_id)
+    def load(cls, run_id: str, runs_dir: str | Path | None = None) -> 'Run':
+        run = cls(run_id, runs_dir=runs_dir)
         def read(name: str) -> Any:
             return json.loads((run.folder / f'{name}.json').read_text(encoding='utf-8'))
         state = read('state')
@@ -54,7 +55,7 @@ class Run:
             raise ValueError('Run already started')
         self.url, self.constraints = url, constraints or {}
         self.profile = analyze(product_text + '\nConstraints: ' + json.dumps(self.constraints), url, self.ctx)
-        self.segments = propose_segments(self.profile, self.ctx)
+        self.segments = propose_segments(self.profile, self.ctx, n=4)
         self.status = 'checkpoint_a'
         self.save()
         return self.profile, self.segments
@@ -62,17 +63,26 @@ class Run:
         if self.status != 'checkpoint_a':
             raise ValueError('Expected checkpoint A')
         self.profile = ProductProfile.model_validate(edited_profile)
-        self.segments = [s for s in self.segments if s.id in chosen_segment_ids] + [Segment.model_validate(s) for s in (custom_segments or [])]
+        self.segments = [s for s in self.segments if s.id in chosen_segment_ids] + [self._custom_segment(s, i) for i, s in enumerate(custom_segments or [], 1)]
         if not self.segments:
             raise ValueError('Choose at least one segment')
         excluded = self.constraints.get('never_suggest', []) + self.constraints.get('must_not_suggest', [])
         self.candidates = find_candidates(self.profile, self.segments, self.ctx, self.url, excluded)
+        self.assessments = []
         for c in self.candidates:
-            if c.status == 'kept':
+            if c.status != 'kept':
+                continue
+            try:
                 result = assess(self.profile, next(s for s in self.segments if s.id == c.segment_id), c, self.ctx)
-                if result.is_competitor:
-                    c.status, c.drop_reason = 'dropped', 'Competitor'
-                self.assessments.append(result)
+            except BudgetExceeded:
+                c.status, c.drop_reason = 'dropped', 'Not scored: free-tier budget for this run was used up'
+                self.ctx.log(f'Budget reached, {c.name} not scored')
+                continue
+            if result.is_competitor:
+                c.status, c.drop_reason = 'dropped', 'Looks like a competitor'
+            self.assessments.append(result)
+            self.ctx.log(f'Scored {c.name}: {round(result.total)}/100')
+        self.assessments.sort(key=lambda a: a.total, reverse=True)
         self.status = 'checkpoint_b'
         self.save()
         return self.candidates
@@ -80,21 +90,37 @@ class Run:
         if self.status != 'checkpoint_b' or self.profile is None:
             raise ValueError('Expected checkpoint B')
         self.decisions = decisions
-        rejected = [(c, decisions[c.id].get('reason')) for c in self.candidates if c.id in decisions and not decisions[c.id].get('approve')]
-        for assessment in self.assessments:
-            candidate = next(c for c in self.candidates if c.id == assessment.candidate_id)
-            for other, reason in rejected:
-                if candidate.id == other.id:
-                    continue
-                similar = (reason in ('too_big', 'too_small') and candidate.size_hint != 'unknown' and candidate.size_hint == other.size_hint) or (reason == 'wrong_country' and candidate.country != 'unknown' and candidate.country == other.country) or (reason == 'not_relevant' and candidate.segment_id == other.segment_id)
-                if similar:
-                    assessment.total = max(0, assessment.total - 10)
-        self.assessments.sort(key=lambda a: a.total, reverse=True)
+        self.rerank(decisions)
         by_id = {c.id: c for c in self.candidates}
         self.briefs = [write_brief(self.profile, by_id[a.candidate_id], a, self.ctx) for a in self.assessments if by_id[a.candidate_id].status == 'kept' and decisions.get(a.candidate_id, {}).get('approve')]
         self.status = 'checkpoint_c'
         self.save()
         return self.briefs
+    @staticmethod
+    def _custom_segment(value: 'Segment | dict[str, Any] | str', i: int) -> Segment:
+        if isinstance(value, str):
+            return Segment(id=f'custom{i}', name=value, why='Added by the founder.', search_queries=[value, f'{value} company', f'{value} entreprise'])
+        return Segment.model_validate(value)
+
+    def rerank(self, decisions: dict[str, dict[str, Any]]) -> None:
+        """Apply founder rejection reasons: penalise candidates similar to rejected ones, then re-sort."""
+        by_id = {c.id: c for c in self.candidates}
+        rejected = [(by_id[k], v.get('reason')) for k, v in decisions.items() if k in by_id and not v.get('approve') and v.get('reason')]
+        for other, reason in rejected:
+            if reason in ('competitor', 'already_customer'):
+                other.status, other.drop_reason = 'dropped', f'Rejected by founder: {reason.replace("_", " ")}'
+        for assessment in self.assessments:
+            candidate = by_id[assessment.candidate_id]
+            for other, reason in rejected:
+                if candidate.id == other.id:
+                    assessment.total = 0
+                    continue
+                similar = (reason in ('too_big', 'too_small') and candidate.size_hint != 'unknown' and candidate.size_hint == other.size_hint) or (reason == 'wrong_country' and candidate.country != 'unknown' and candidate.country == other.country) or (reason == 'not_relevant' and candidate.segment_id == other.segment_id)
+                if similar:
+                    assessment.total = max(0, assessment.total - 10)
+        self.assessments.sort(key=lambda a: a.total, reverse=True)
+        self.save()
+
     def finalize(self, edited_briefs_markdown: dict[str, str]) -> None:
         if self.status != 'checkpoint_c':
             raise ValueError('Expected checkpoint C')

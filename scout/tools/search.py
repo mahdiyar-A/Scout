@@ -1,4 +1,4 @@
-import os
+﻿import os
 import httpx
 from scout.llm import BudgetGuard
 from scout.schemas import RunTrace
@@ -9,7 +9,7 @@ def search(query: str, trace: RunTrace, guard: BudgetGuard, max_results: int = 8
     trace.searches.append(query)
     if os.getenv('SCOUT_PROVIDER_OVERRIDE') == 'mock' or os.getenv('SCOUT_OFFLINE') == '1':
         from scout.mock_data import search_results
-        return search_results()[:max_results]
+        return search_results(query)[:max_results]
     cache = cache or Cache()
     key = f'{max_results}:{query}'
     cached = cache.get('search', key)

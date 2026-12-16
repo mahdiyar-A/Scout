@@ -57,7 +57,8 @@ class Router:
                     raw, tokens_in, tokens_out = self._request(provider, model, instruction, prompt, task)
                     record.tokens_in = tokens_in if tokens_in is not None else max(1, (len(instruction) + len(prompt)) // 4)
                     record.tokens_out = tokens_out if tokens_out is not None else max(1, len(raw) // 4)
-                    cleaned = re.sub(r'^```(?:json)?\s*|\s*```$', '', raw.strip(), flags=re.I)
+                    cleaned = re.sub(r'<think\b[^>]*>.*?</think\s*>', '', raw, flags=re.I | re.S).strip()
+                    cleaned = re.sub(r'^```(?:json)?\s*|\s*```$', '', cleaned, flags=re.I)
                     pos = cleaned.find('{')
                     if pos < 0:
                         raise ValueError('No JSON object found')
@@ -76,8 +77,15 @@ class Router:
                     record.error = str(exc)
                     errors.append(f'{provider}: {exc}')
                     status = getattr(exc, 'status_code', None)
-                    if status == 429 or (isinstance(status, int) and status >= 500) or 'timeout' in type(exc).__name__.lower():
-                        time.sleep(0.2)
+                    if status == 429 and provider in ('groq', 'openrouter') and attempt == 0:
+                        headers = getattr(getattr(exc, 'response', None), 'headers', {}) or {}
+                        try:
+                            delay = min(8.0, max(0.0, float(headers.get('retry-after', headers.get('Retry-After', 0)))))
+                        except (TypeError, ValueError):
+                            delay = 0.0
+                        if delay:
+                            time.sleep(delay)
+                        continue
                     break
                 finally:
                     record.latency_ms = round((time.monotonic() - start) * 1000, 2)

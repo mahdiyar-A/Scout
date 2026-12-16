@@ -1,0 +1,137 @@
+[
+  {
+    "candidate_id": "7c7ccc5e78ac",
+    "company": "Bati Horizon",
+    "who_they_are": "Bati Horizon is a fictional demo company [e1].",
+    "why_fit": [
+      {
+        "point": "Its stated activity may involve site coordination.",
+        "source_ids": [
+          "e1"
+        ]
+      },
+      {
+        "point": "Its reported project could create a progress reporting need.",
+        "source_ids": [
+          "e1"
+        ]
+      },
+      {
+        "point": "The public snippet offers a starting point for validation.",
+        "source_ids": [
+          "e1"
+        ]
+      }
+    ],
+    "pain_and_trigger": "Potential trigger: Fictional regional contractor Bati Horizon opened two construction sites near Lyon. The actual pain is unknown.",
+    "likely_buyer_role": "Operations Director",
+    "opening_angle": "Ask how the team tracks progress and shares updates across its projects.",
+    "validation_questions": [
+      "How do you document progress today?",
+      "Who owns the reporting budget?",
+      "Would drone access be permitted at your sites?"
+    ],
+    "risks": [
+      "Synthetic demo data - do not contact",
+      "Budget and actual need are unknown."
+    ],
+    "sources": [
+      {
+        "source_id": "e1",
+        "url": "https://synthetic-1.example.com/",
+        "title": "Bati Horizon",
+        "snippet": "Fictional regional contractor Bati Horizon opened two construction sites near Lyon."
+      }
+    ]
+  },
+  {
+    "candidate_id": "e068767b6f38",
+    "company": "Routes Atlantique",
+    "who_they_are": "Routes Atlantique is a fictional demo company [e1].",
+    "why_fit": [
+      {
+        "point": "Its stated activity may involve site coordination.",
+        "source_ids": [
+          "e1"
+        ]
+      },
+      {
+        "point": "Its reported project could create a progress reporting need.",
+        "source_ids": [
+          "e1"
+        ]
+      },
+      {
+        "point": "The public snippet offers a starting point for validation.",
+        "source_ids": [
+          "e1"
+        ]
+      }
+    ],
+    "pain_and_trigger": "Potential trigger: Fictional public works firm Routes Atlantique won a road maintenance tender in Nantes. The actual pain is unknown.",
+    "likely_buyer_role": "Operations Director",
+    "opening_angle": "Ask how the team tracks progress and shares updates across its projects.",
+    "validation_questions": [
+      "How do you document progress today?",
+      "Who owns the reporting budget?",
+      "Would drone access be permitted at your sites?"
+    ],
+    "risks": [
+      "Synthetic demo data - do not contact",
+      "Budget and actual need are unknown."
+    ],
+    "sources": [
+      {
+        "source_id": "e1",
+        "url": "https://synthetic-4.example.com/",
+        "title": "Routes Atlantique",
+        "snippet": "Fictional public works firm Routes Atlantique won a road maintenance tender in Nantes."
+      }
+    ]
+  },
+  {
+    "candidate_id": "f8098cc45282",
+    "company": "Chantiers du Nord",
+    "who_they_are": "Chantiers du Nord is a fictional demo company [e2].",
+    "why_fit": [
+      {
+        "point": "Its stated activity may involve site coordination.",
+        "source_ids": [
+          "e2"
+        ]
+      },
+      {
+        "point": "Its reported project could create a progress reporting need.",
+        "source_ids": [
+          "e2"
+        ]
+      },
+      {
+        "point": "The public snippet offers a starting point for validation.",
+        "source_ids": [
+          "e2"
+        ]
+      }
+    ],
+    "pain_and_trigger": "Potential trigger: Fictional contractor Chantiers du Nord is hiring a site quality lead in Lille. The actual pain is unknown.",
+    "likely_buyer_role": "Operations Director",
+    "opening_angle": "Ask how the team tracks progress and shares updates across its projects.",
+    "validation_questions": [
+      "How do you document progress today?",
+      "Who owns the reporting budget?",
+      "Would drone access be permitted at your sites?"
+    ],
+    "risks": [
+      "Synthetic demo data - do not contact",
+      "Budget and actual need are unknown."
+    ],
+    "sources": [
+      {
+        "source_id": "e2",
+        "url": "https://synthetic-2.example.com/",
+        "title": "Chantiers du Nord",
+        "snippet": "Fictional contractor Chantiers du Nord is hiring a site quality lead in Lille."
+      }
+    ]
+  }
+]

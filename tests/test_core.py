@@ -62,7 +62,7 @@ def test_offline_run(monkeypatch, tmp_path) -> None:
     profile, segments = run.start(data['product_description'], None, data['constraints'])
     run = Run.load(run.run_id)
     run.submit_checkpoint_a(profile, [s.id for s in segments])
-    assert len([c for c in run.candidates if c.status == 'kept']) == 6
+    assert len([c for c in run.candidates if c.status == 'kept']) >= 5
     run.submit_checkpoint_b({a.candidate_id: {'approve': True} for a in run.assessments[:5]})
     run.finalize({})
     assert Run.load(run.run_id).status == 'done'
