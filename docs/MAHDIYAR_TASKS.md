@@ -4,6 +4,10 @@ You own all application code. Workflow: Claude Code plans and reviews each step;
 
 Design reference: `docs/GRAND_PLAN.md` sections 3 to 7.
 
+## How your work connects to Daniel's
+
+See the hand-off table in `docs/GRAND_PLAN.md` section 12. You receive **H1** (2 playbooks, Tue 14:00), **H2** (golden set, Tue 22:00) and **H4** (test notes, Wed 20:00). You owe Daniel **H3** (deployed link + checkpoint screenshots, Wed 13:00) and **H5** (run trace numbers, Wed 22:00). Until H1/H2 land, build and test against `tests/fixtures/`.
+
 ## Day-1 setup (you, 20 minutes)
 
 1. Get free API keys (no card): Groq (console.groq.com), Google AI Studio (Gemini), OpenRouter, Tavily, Jina (optional). Put them in a local `.env` (copy `.env.example`). **Never commit `.env`.**

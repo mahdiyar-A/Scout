@@ -271,6 +271,20 @@ None of these run inside Scout. Scout's runtime is only the free models in secti
 
 Daniel's files live in folders the code only *reads* (`playbooks/`, `evals/golden/`, `docs/submission/`, `media/`), so the two branches should almost never conflict. Merge `daniel` into `main` at least twice a day.
 
+### How the two halves connect (hand-offs)
+
+Both people start at the same time. The work meets at five hand-off points:
+
+| # | When (Paris) | From | To | What is handed over | Why the other side needs it |
+|---|---|---|---|---|---|
+| H1 | Tue 16 Dec 14:00 | Daniel | Mahdiyar | `playbooks/construction.yaml`, `playbooks/healthcare_clinics.yaml` | The Strategist and Judge read them for the two demo products. Until then the code uses test fixtures in `tests/fixtures/`. |
+| H2 | Tue 16 Dec 22:00 | Daniel | Mahdiyar | 3 golden files in `evals/golden/` + the rest of the playbooks | `evals/run_evals.py` and the CLI test runs use them. |
+| H3 | Wed 17 Dec 13:00 | Mahdiyar | Daniel | Deployed app link + screenshots of each checkpoint | Daniel tests it as a founder, times the Scout run, and takes video/gallery shots. |
+| H4 | Wed 17 Dec 20:00 | Daniel | Mahdiyar | `docs/submission/test_notes.md` (bugs, confusing moments) | Mahdiyar fixes them before the freeze. |
+| H5 | Wed 17 Dec 22:00 | Mahdiyar | Daniel | Run trace numbers (calls, tokens, models, minutes per run) from `evals/report.md` | Daniel fills the AI Disclosure and Time-Saved Report with real numbers. |
+
+Final step together: Thu 18 Dec, Mahdiyar records the demo run by 10:00, Daniel edits and uploads the video, and both submit on Devpost by 13:00.
+
 ---
 
 ## 13. Risks
@@ -281,4 +295,4 @@ Daniel's files live in folders the code only *reads* (`playbooks/`, `evals/golde
 | Small models hallucinate companies | Website fetch check, sourced-claims rule, independent judge model, visible "dropped" list. |
 | A judge reads "Claude as brain" and flags paid AI | Clear AI Disclosure: Claude is build-time only; runtime is free tiers, with the trace to prove it. |
 | Deadline time zone confusion | We use 17:00 Paris and aim for 13:00. |
-| Daniel's access to the repo | Mahdiyar adds Daniel as a GitHub collaborator; Daniel works only on the `daniel` branch. |
+| Daniel's access to the repo | Daniel is a collaborator and works only on the `daniel` branch. |

@@ -34,6 +34,10 @@ You make Scout *smart about industries*, *provably useful*, and *ready to submit
 - Demo companies in golden sets are fictional products; expected prospects can be real *types* of companies, not named people.
 - Everything AI-drafted must be read and corrected by you before committing. We declare AI-assisted writing in the AI Disclosure.
 
+## How your work connects to Mahdiyar's
+
+See the hand-off table in `docs/GRAND_PLAN.md` section 12. In short: you hand over **H1** (construction + healthcare playbooks, Tue 14:00), **H2** (golden set + remaining playbooks, Tue 22:00) and **H4** (test notes, Wed 20:00). Mahdiyar hands you **H3** (deployed link, Wed 13:00) and **H5** (real run numbers for the AI Disclosure, Wed 22:00). If you are early, push early; if you are late, tell Mahdiyar, because his test runs wait on H1 and H2.
+
 ---
 
 ## Task 1: Industry Playbooks (highest priority, start now)
@@ -112,7 +116,7 @@ When Mahdiyar posts the deployed link, use Scout as if you were a founder who ha
 
 ## How to hand in your work
 
-- Mahdiyar adds you as a collaborator on GitHub. Accept the invite, then clone: `git clone https://github.com/mahdiyar-A/Scout.git`.
+- You are a collaborator on GitHub. Accept the invite if you have not, then clone: `git clone https://github.com/mahdiyar-A/Scout.git`.
 - `git checkout daniel`, commit often with clear messages, `git push`. Tell Mahdiyar when a batch is ready to merge.
 - Only touch: `playbooks/`, `evals/golden/`, `docs/submission/`, `media/`.
 
