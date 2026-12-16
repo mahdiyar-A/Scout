@@ -14,6 +14,9 @@ Daniel writes four production modules (see `docs/DANIEL_TASKS.md` and plan secti
 
 Never edit Daniel's files; ask him instead.
 
+## Done 16 Dec: deep search engine
+Registry-first discovery (`scout/discovery.py`, `scout/sources/`, `scout/resolve.py`, `scout/verify.py`), per-visitor settings (`scout/runenv.py`), review fixes, 32 scenario tests. Next for you: put free Groq + Gemini keys in `.env`, run `python -m scout.orchestrator --product tests/fixtures/golden/sitesnap.json --auto` live, then tune prompts with the Skill Distill loop (GRAND_PLAN section 14), wire D5 when Daniel lands it, deploy.
+
 ## Day-1 setup (you, 20 minutes)
 
 1. Get free API keys (no card): Groq (console.groq.com), Google AI Studio (Gemini), OpenRouter, Tavily, Jina (optional). Put them in a local `.env` (copy `.env.example`). **Never commit `.env`.**

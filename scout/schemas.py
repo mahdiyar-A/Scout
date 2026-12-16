@@ -46,6 +46,15 @@ class Candidate(BaseModel):
     evidence: list[Evidence] = Field(default_factory=list)
     status: Literal['kept', 'dropped'] = 'kept'
     drop_reason: str | None = None
+    # Deep-pipeline fields (all optional, filled when a source knows them)
+    legal_name: str | None = None
+    registry_id: str | None = None          # e.g. 'FR-SIREN:123456789', 'UK-CH:01234567', 'WD:Q42'
+    city: str | None = None
+    headcount_band: str | None = None       # normalised: '1-9','10-49','50-249','250-999','1000+'
+    founded: str | None = None
+    industry_code: str | None = None        # e.g. NAF 41.20B, SIC 41201
+    sources: list[str] = Field(default_factory=list)   # which providers found it: 'registry:fr', 'web:ddg', ...
+    verification: list[str] = Field(default_factory=list)  # checks passed/failed, human readable
 
 class RubricScore(BaseModel):
     criterion: Literal['need_evidence', 'segment_match', 'ability_to_buy', 'timing_trigger', 'reachability']

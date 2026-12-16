@@ -20,7 +20,7 @@ COMPANIES = [
 def search_results(query: str = '') -> list[dict[str, str]]:
     q = query.lower()
     group = next((g for marker, g in [('regional', 'regional'), ('public', 'public'), ('developer', 'developer'), ('facility', 'facility')] if marker in q), None)
-    results = [{'title': name, 'url': f'https://synthetic-{i}.example.com/', 'snippet': snippet} for i, (name, category, snippet) in enumerate(COMPANIES, 1) if group is None or category == group]
+    results = [{'title': name, 'url': f"https://{re.sub(r'[^a-z]+', '-', name.lower()).strip('-')}.example/", 'snippet': snippet} for i, (name, category, snippet) in enumerate(COMPANIES, 1) if group is None or category == group]
     if group in (None, 'regional'):
         results.append({'title': 'Construction directory', 'url': 'https://www.pagesjaunes.fr/annuaire/construction', 'snippet': 'Fictional directory listing for construction companies.'})
     return results
@@ -48,6 +48,10 @@ def generate(task: str, user: str) -> dict[str, Any]:
         if b2c:
             specs = [('regional', 'Specialist retailers', 'category manager'), ('public', 'Community partners', 'partnerships lead'), ('developer', 'Distribution partners', 'commercial director'), ('facility', 'Consumer communities', 'community manager')]
         return {'segments': [{'id': f's{i}', 'name': name, 'why': ('Channel partner or community that could reach consumers; validate distribution fit.' if b2c else 'Fictional demo segment with projects that may need progress reporting.'), 'playbook': 'construction', 'buyer_roles': [role], 'buying_signals': ['New projects', 'Hiring operations staff'], 'red_flags': ['No relevant projects', 'Competing drone reporting service'], 'search_queries': [f'{group} entreprise chantiers France projets', f'{group} société travaux nouveaux projets France', f'{group} company construction projects France', f'{group} company project news France'], 'challenge_questions': ['Can this company size support 900 EUR per site per month?', 'Is aerial reporting useful enough to replace current workflows?']} for i, (group, name, role) in enumerate(specs, 1)]}
+    if task == 'discovery_extract':
+        block = re.search(r'<<<UNTRUSTED SEARCH RESULTS[^\n]*\n(.*?)\nEND UNTRUSTED SEARCH RESULTS>>>', user, re.S)
+        results = json.loads(block.group(1)) if block else []
+        return {'companies': [{'name': r['title'], 'website': r['url'], 'evidence_urls': [r['url']]} for r in results]}
     if task == 'scout_extract':
         segment = section(user, 'SEGMENT')
         results = section(user, 'SEARCH RESULTS')

@@ -18,6 +18,8 @@ scout/orchestrator.py  pipeline               scout/playbook_check.py   + valida
 app.py              Streamlit UI           D4 evals/golden/*.json       Golden test set
 evals/run_evals.py  eval runner               evals/grade.py            Quality grader
                                               .github/workflows/ci.yml  CI (tests on every push)
+scout/discovery.py  deep search engine     D5 scout/sources/registry_uk.py  UK company register source
+scout/sources/*, resolve.py, verify.py
 ```
 
 Mahdiyar wires your modules into the pipeline and the app. You never edit his files; he never edits yours.
@@ -64,6 +66,11 @@ def find_signals(profile: ProductProfile, segment: Segment, candidate: Candidate
 3. One `fast` tier LLM call to keep only results that are really about this company and really a trigger, returning their indexes; build `Evidence(source_id="s<n>", url, title, snippet)` using the **real** search snippet text (never model-written quotes).
 4. Respect the budget: catch `scout.llm.BudgetExceeded` and return what you have.
 5. Offline mode: put your canned answer in a new file `scout/mock_signals.py` with `generate_signals(user: str) -> dict`. Mahdiyar routes `task == "signals"` to it.
+
+**New since the deep-pipeline update (16 Dec):**
+- Candidates can now come from the official French register with **no website** (`candidate.website == ''`, `candidate.registry_id` set, `candidate.city` set). Build queries from `candidate.name` + `candidate.city` and skip the careers/news page read when there is no website.
+- Web text is untrusted: run snippets through `scout.verify.sanitize_untrusted` and drop personal profile URLs (`scout.discovery.PERSONAL_PAGE`). Use `scout.sources._common.clean_text` to strip emails and phone numbers.
+- Dated evidence wins timing points: put the date in the snippet when the result shows one. Good free, keyless sources: BOAMP public tenders (`boamp-datadila.opendatasoft.com` API) for public-works buyers.
 
 **Done when:** `tests/test_d1_signals.py` passes offline (finds signals for a synthetic company, ignores results about other companies, returns `[]` cleanly on budget exhaustion), and you have run it live once on 3 real companies with a free key.
 
@@ -118,6 +125,16 @@ If you add a library, list it in a new file `requirements-daniel.txt` and tell M
 
 ---
 
+## D5: UK company register source (`scout/sources/registry_uk.py`)
+
+**What:** the same kind of source as `scout/sources/registry_fr.py`, for the UK, using Companies House (free API key, no card: developer.company-information.service.gov.uk). This makes Scout work beyond France, which judges will try.
+
+**Interface (fixed):** a class `UKRegistrySource` with `name = 'registry:gb'`, `available()` (True only when `COMPANIES_HOUSE_API_KEY` is set, read with `scout.runenv.env`, and not offline) and `search(query: DiscoveryQuery) -> list[CompanyHit]` (see `scout/sources/base.py`). Use SIC codes for `query.industry_codes` (add a `sic_codes_for(text)` helper like `naf_codes_for`), company status for `active`, registered office town for `city`. **Never** store officers or people's names. Add it to `build_sources` in `scout/sources/registry.py` when the country is `GB`, add `COMPANIES_HOUSE_API_KEY` to `.env.example`.
+
+**Done when:** `tests/test_d5_registry_uk.py` passes offline with a recorded fixture in `tests/fixtures/sources/registry_uk.json`, and one live search returns real active companies.
+
+**Due:** Wed 17 Dec, 18:00 Paris (after D1 and D3).
+
 ## Hand-offs with Mahdiyar
 
 | When (Paris) | You give | Mahdiyar gives |
@@ -138,5 +155,6 @@ To hand over: push to `daniel` and tell Mahdiyar. He merges `daniel` into `main`
 - [ ] D3: 8+ playbooks + validator (Tue 23:00)
 - [ ] D4: 3 golden files (Tue 23:00)
 - [ ] D2: pitch deck + PDF export + tests (Wed 12:00)
+- [ ] D5: UK register source + tests (Wed 18:00)
 - [ ] D4: grader + CI green (Wed 18:00)
 - [ ] Tested deployed app, bug list sent (Wed 22:00)

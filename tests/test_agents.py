@@ -18,25 +18,28 @@ def ctx(monkeypatch, tmp_path):
     return RunContext(cache=Cache(tmp_path / 'cache.sqlite'), log=lambda line: None)
 
 
-def test_evidence_replaced_directory_dropped_and_single_extraction(ctx, monkeypatch):
+def test_evidence_is_genuine_directory_dropped_and_single_extraction(ctx, monkeypatch):
     profile = ProductProfile(name='A', one_liner='B', problem='C', buyer_type='b2b')
     segment = Segment(id='s', name='S', why='W', search_queries=['one', 'two'])
-    results = [{'url': 'https://company.example/', 'title': 'Real title', 'snippet': 'Real snippet'}, {'url': 'https://linkedin.com/company/a', 'title': 'Directory', 'snippet': 'Listing'}]
-    monkeypatch.setattr('scout.agents.scout.search', lambda *args, **kwargs: results)
-    monkeypatch.setattr('scout.agents.scout.read', lambda *args, **kwargs: 'Acme company')
+    results = [{'url': 'https://acme-build.example/', 'title': 'Real title', 'snippet': 'Real snippet'}, {'url': 'https://linkedin.com/company/a', 'title': 'Directory', 'snippet': 'Listing'}]
+    monkeypatch.setattr('scout.discovery.search', lambda *args, **kwargs: results)
+    monkeypatch.setattr('scout.discovery.read', lambda *args, **kwargs: 'Acme Build company')
     original = ctx.router._request
     def request(provider, model, system, user, task):
-        if task != 'scout_extract':
+        if task != 'discovery_extract':
             return original(provider, model, system, user, task)
-        candidates = []
-        for i, result in enumerate(results):
-            candidates.append({'id': str(i), 'name': 'Acme' if i == 0 else 'Directory', 'website': result['url'], 'domain': '', 'segment_id': 's', 'evidence': [{'source_id': f'e{i}', 'url': result['url'], 'title': 'Made up', 'snippet': 'Paraphrased'}]})
-        return json.dumps({'candidates': candidates}), None, None
+        companies = [{'name': 'Acme Build', 'website': results[0]['url'], 'evidence_urls': [results[0]['url']]},
+                     {'name': 'Directory Co', 'website': None, 'evidence_urls': [results[1]['url']]},
+                     {'name': 'Invented Inc', 'website': 'https://invented.example/', 'evidence_urls': ['https://never-seen.example/']}]
+        return json.dumps({'companies': companies}), None, None
     monkeypatch.setattr(ctx.router, '_request', request)
     candidates = find_candidates(profile, [segment], ctx)
-    assert candidates[0].evidence[0].snippet == 'Real snippet'
-    assert candidates[0].evidence[0].title == 'Real title'
-    assert candidates[1].drop_reason == 'Directory or social site, not a company website'
+    by_name = {c.name: c for c in candidates}
+    assert by_name['Acme Build'].status == 'kept'
+    assert by_name['Acme Build'].evidence[0].snippet == 'Real snippet'
+    assert by_name['Acme Build'].evidence[0].title == 'Real title'
+    assert by_name['Directory Co'].drop_reason == 'Only found on directory or social sites, no company website'
+    assert 'Invented Inc' not in by_name  # pointed at a url the search never returned
     assert len([call for call in ctx.trace.calls if call.tier == 'fast']) == 1
 
 

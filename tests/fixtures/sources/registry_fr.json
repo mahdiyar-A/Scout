@@ -1,0 +1,181 @@
+{
+    "results":  [
+                    {
+                        "etat_administratif":  "A",
+                        "opposition_diffusion_commerciale":  false,
+                        "annee_tranche_effectif_salarie":  "2022",
+                        "nom_complet":  "EXEMPLE BÂTIMENT LYON",
+                        "statut_diffusion":  "O",
+                        "dirigeants":  [
+                                           {
+                                               "nom":  "PersonneFictive111111111"
+                                           }
+                                       ],
+                        "activite_principale":  "41.20B",
+                        "siege":  {
+                                      "region":  "84",
+                                      "departement":  "69",
+                                      "libelle_commune":  "LYON"
+                                  },
+                        "tranche_effectif_salarie":  "21",
+                        "siren":  "111111111",
+                        "nom_raison_sociale":  "EXEMPLE BÂTIMENT LYON",
+                        "date_creation":  "2004-03-01"
+                    },
+                    {
+                        "etat_administratif":  "A",
+                        "opposition_diffusion_commerciale":  false,
+                        "annee_tranche_effectif_salarie":  "2022",
+                        "nom_complet":  "EXEMPLE CONSTRUCTION PARIS",
+                        "statut_diffusion":  "O",
+                        "dirigeants":  [
+                                           {
+                                               "nom":  "PersonneFictive222222222"
+                                           }
+                                       ],
+                        "activite_principale":  "41.20B",
+                        "siege":  {
+                                      "region":  "11",
+                                      "departement":  "75",
+                                      "libelle_commune":  "PARIS"
+                                  },
+                        "tranche_effectif_salarie":  "01",
+                        "siren":  "222222222",
+                        "nom_raison_sociale":  "EXEMPLE CONSTRUCTION PARIS",
+                        "date_creation":  "2004-03-01"
+                    },
+                    {
+                        "etat_administratif":  "A",
+                        "opposition_diffusion_commerciale":  false,
+                        "annee_tranche_effectif_salarie":  "2022",
+                        "nom_complet":  "EXEMPLE LOGISTIQUE LILLE",
+                        "statut_diffusion":  "O",
+                        "dirigeants":  [
+                                           {
+                                               "nom":  "PersonneFictive333333333"
+                                           }
+                                       ],
+                        "activite_principale":  "52.10B",
+                        "siege":  {
+                                      "region":  "32",
+                                      "departement":  "59",
+                                      "libelle_commune":  "LILLE"
+                                  },
+                        "tranche_effectif_salarie":  "11",
+                        "siren":  "333333333",
+                        "nom_raison_sociale":  "EXEMPLE LOGISTIQUE LILLE",
+                        "date_creation":  "2004-03-01"
+                    },
+                    {
+                        "etat_administratif":  "A",
+                        "opposition_diffusion_commerciale":  false,
+                        "annee_tranche_effectif_salarie":  "2022",
+                        "nom_complet":  "EXEMPLE INDUSTRIE NANTES",
+                        "statut_diffusion":  "O",
+                        "dirigeants":  [
+                                           {
+                                               "nom":  "PersonneFictive444444444"
+                                           }
+                                       ],
+                        "activite_principale":  "25.11Z",
+                        "siege":  {
+                                      "region":  "52",
+                                      "departement":  "44",
+                                      "libelle_commune":  "NANTES"
+                                  },
+                        "tranche_effectif_salarie":  "31",
+                        "siren":  "444444444",
+                        "nom_raison_sociale":  "EXEMPLE INDUSTRIE NANTES",
+                        "date_creation":  "2004-03-01"
+                    },
+                    {
+                        "etat_administratif":  "A",
+                        "opposition_diffusion_commerciale":  false,
+                        "annee_tranche_effectif_salarie":  "2022",
+                        "nom_complet":  "EXEMPLE TRANSPORT BORDEAUX",
+                        "statut_diffusion":  "O",
+                        "dirigeants":  [
+                                           {
+                                               "nom":  "PersonneFictive555555555"
+                                           }
+                                       ],
+                        "activite_principale":  "49.41A",
+                        "siege":  {
+                                      "region":  "75",
+                                      "departement":  "33",
+                                      "libelle_commune":  "BORDEAUX"
+                                  },
+                        "tranche_effectif_salarie":  "41",
+                        "siren":  "555555555",
+                        "nom_raison_sociale":  "EXEMPLE TRANSPORT BORDEAUX",
+                        "date_creation":  "2004-03-01"
+                    },
+                    {
+                        "etat_administratif":  "C",
+                        "opposition_diffusion_commerciale":  false,
+                        "annee_tranche_effectif_salarie":  "2022",
+                        "nom_complet":  "EXEMPLE RESTAURANT FERMÉ",
+                        "statut_diffusion":  "O",
+                        "dirigeants":  [
+                                           {
+                                               "nom":  "PersonneFictive666666666"
+                                           }
+                                       ],
+                        "activite_principale":  "56.10A",
+                        "siege":  {
+                                      "region":  "27",
+                                      "departement":  "21",
+                                      "libelle_commune":  "DIJON"
+                                  },
+                        "tranche_effectif_salarie":  "02",
+                        "siren":  "666666666",
+                        "nom_raison_sociale":  "EXEMPLE RESTAURANT FERMÉ",
+                        "date_creation":  "2004-03-01"
+                    },
+                    {
+                        "etat_administratif":  "A",
+                        "opposition_diffusion_commerciale":  true,
+                        "annee_tranche_effectif_salarie":  "2022",
+                        "nom_complet":  "EXEMPLE CONSEIL PRIVÉ",
+                        "statut_diffusion":  "O",
+                        "dirigeants":  [
+                                           {
+                                               "nom":  "PersonneFictive777777777"
+                                           }
+                                       ],
+                        "activite_principale":  "70.22Z",
+                        "siege":  {
+                                      "region":  "53",
+                                      "departement":  "35",
+                                      "libelle_commune":  "RENNES"
+                                  },
+                        "tranche_effectif_salarie":  "12",
+                        "siren":  "777777777",
+                        "nom_raison_sociale":  "EXEMPLE CONSEIL PRIVÉ",
+                        "date_creation":  "2004-03-01"
+                    },
+                    {
+                        "etat_administratif":  "A",
+                        "opposition_diffusion_commerciale":  false,
+                        "annee_tranche_effectif_salarie":  "2022",
+                        "nom_complet":  "EXEMPLE LOGICIEL TOULOUSE",
+                        "statut_diffusion":  "O",
+                        "dirigeants":  [
+                                           {
+                                               "nom":  "PersonneFictive888888888"
+                                           }
+                                       ],
+                        "activite_principale":  "62.01Z",
+                        "siege":  {
+                                      "region":  "76",
+                                      "departement":  "31",
+                                      "libelle_commune":  "TOULOUSE"
+                                  },
+                        "tranche_effectif_salarie":  "22",
+                        "siren":  "888888888",
+                        "nom_raison_sociale":  "EXEMPLE LOGICIEL TOULOUSE",
+                        "date_creation":  "2004-03-01"
+                    }
+                ],
+    "total_pages":  1
+}

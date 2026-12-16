@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import time
 import traceback
 import zipfile
@@ -35,16 +36,54 @@ def init_state() -> None:
 
 
 def apply_env() -> None:
-    if st.session_state.offline:
-        os.environ["SCOUT_PROVIDER_OVERRIDE"] = "mock"
-        os.environ["SCOUT_OFFLINE"] = "1"
-    else:
-        os.environ.pop("SCOUT_PROVIDER_OVERRIDE", None)
-        os.environ.pop("SCOUT_OFFLINE", None)
+    """Per-visitor settings go into a per-run overlay, never os.environ (shared by every visitor)."""
+    from scout.runenv import set_overlay
+    values = {"SCOUT_PROVIDER_OVERRIDE": "mock" if st.session_state.offline else "",
+              "SCOUT_OFFLINE": "1" if st.session_state.offline else ""}
     for k in KEY_NAMES:
-        v = st.session_state.get(f"byok_{k}")
+        v = (st.session_state.get(f"byok_{k}") or "").strip()
         if v:
-            os.environ[k] = v
+            values[k] = v
+    set_overlay(values)
+
+
+@st.cache_resource
+def _usage() -> dict:
+    return {"window_start": time.time(), "runs": 0}
+
+
+LIVE_RUNS_PER_SESSION = 3
+LIVE_RUNS_PER_HOUR = 30
+
+
+def allow_live_run() -> bool:
+    """Protect the shared free quotas: a few live runs per visitor and per hour. Offline demo is unlimited."""
+    if st.session_state.offline:
+        return True
+    usage = _usage()
+    if time.time() - usage["window_start"] > 3600:
+        usage.update(window_start=time.time(), runs=0)
+    if st.session_state.get("live_runs", 0) >= LIVE_RUNS_PER_SESSION or usage["runs"] >= LIVE_RUNS_PER_HOUR:
+        st.warning("The shared free quota is busy. Add your own free key in the sidebar, use the Offline demo, or load a replay.")
+        return False
+    usage["runs"] += 1
+    st.session_state.live_runs = st.session_state.get("live_runs", 0) + 1
+    return True
+
+
+_MD_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]*)[^)]*\)")
+
+
+def safe_md(text: str, allowed_urls: set[str] | None = None) -> str:
+    """Web text and model output are untrusted: drop images (tracking pixels) and links not in the evidence."""
+    text = _MD_IMAGE.sub("", text or "")
+    allowed = allowed_urls or set()
+    return _MD_LINK.sub(lambda m: m.group(0) if m.group(2) in allowed else f"{m.group(1)} ({m.group(2)})", text)
+
+
+def safe_filename(name: str) -> str:
+    return (re.sub(r"[^A-Za-z0-9_-]+", "_", name).strip("_") or "brief")[:60]
 
 
 def show_error(stage: str, exc: Exception) -> None:
@@ -121,8 +160,9 @@ def sidebar() -> None:
                 load_replay(replay_dir / choice)
         st.divider()
         if st.button("Start over"):
-            for k in ["step", "run", "log", "form", "error", "replay", "started_at"]:
-                st.session_state.pop(k, None)
+            for k in list(st.session_state.keys()):
+                if k != "offline" and not k.startswith("byok_") and k != "live_runs":
+                    del st.session_state[k]
             st.rerun()
         st.caption("0 paid AI calls. Runtime uses free tiers only.")
 
@@ -161,8 +201,7 @@ def step_describe() -> None:
     country = c1.text_input("Target country", key="in_country", placeholder="France")
     size = c2.text_input("Company size", key="in_size", placeholder="50-500 employees")
     never = st.text_input("Never suggest (competitors, existing clients), comma separated", key="in_never")
-    if st.button("Analyse my product", type="primary", disabled=not (desc.strip() or url.strip())):
-        apply_env()
+    if st.button("Analyse my product", type="primary", disabled=not (desc.strip() or url.strip())) and allow_live_run():
         constraints = {"target_country": country, "company_size": size,
                        "never_suggest": [x.strip() for x in never.split(",") if x.strip()]}
         with st.spinner("Reading your product and thinking about who buys it..."):
@@ -242,7 +281,6 @@ def step_searching() -> None:
     st.title("Scout is searching")
     st.caption("Every company is checked against its own website. Anything Scout can't verify is dropped, with the reason shown.")
     edited, chosen, custom = st.session_state.pending_a
-    apply_env()
     with st.status("Searching the public web...", expanded=True) as status:
         def log(msg: str) -> None:
             st.session_state.log.append(msg)
@@ -259,10 +297,8 @@ def step_searching() -> None:
             st.rerun()
         except Exception as exc:
             status.update(label="Search stopped", state="error")
+            st.session_state.search_error = f"{type(exc).__name__}: {str(exc)[:200]}"
             show_error("the prospect search", exc)
-            if st.button("Back to Checkpoint A"):
-                st.session_state.step = 1
-                st.rerun()
 
 
 def _assessment_map(run) -> dict:
@@ -312,7 +348,9 @@ def step_checkpoint_b() -> None:
             if c.evidence:
                 st.markdown("**Sources**")
                 for e in c.evidence:
-                    st.markdown(f"- [{e.source_id}] [{e.title or e.url}]({e.url}): “{e.snippet[:220]}”")
+                    st.markdown(f"- [{e.source_id}] [{safe_md(e.title or e.url)}]({e.url}): “{safe_md(e.snippet[:220])}”")
+            if getattr(c, "verification", None):
+                st.caption("Checks: " + " · ".join(c.verification))
     dropped = [c for c in run.candidates if c.status == "dropped"]
     if dropped:
         with st.expander(f"Dropped candidates and why ({len(dropped)})"):
@@ -335,7 +373,6 @@ def step_checkpoint_b() -> None:
         except Exception as exc:
             show_error("re-ranking", exc)
     if c2.button(f"Write briefs for {len(approved)} approved", type="primary", disabled=not approved):
-        apply_env()
         with st.spinner("Writing one brief per approved company..."):
             try:
                 run.submit_checkpoint_b(decisions)
@@ -370,13 +407,13 @@ def step_checkpoint_c() -> None:
             c1, c2 = st.columns(2)
             texts[b.candidate_id] = c1.text_area("Edit", key=key, height=520, label_visibility="collapsed")
             with c2.container(border=True, height=520):
-                st.markdown(texts[b.candidate_id])
+                st.markdown(safe_md(texts[b.candidate_id], {e.url for e in b.sources}))
             st.download_button("Download this brief (.md)", texts[b.candidate_id],
-                               file_name=f"{b.company.replace(' ', '_')}.md", key=f"dl_{b.candidate_id}")
+                               file_name=f"{safe_filename(b.company)}.md", key=f"dl_{b.candidate_id}")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for b in briefs:
-            z.writestr(f"{b.company.replace(' ', '_')}.md", texts[b.candidate_id])
+            z.writestr(f"{safe_filename(b.company)}_{b.candidate_id[:6]}.md", texts[b.candidate_id])
     st.download_button("Download all briefs (.zip)", buf.getvalue(), file_name="scout_briefs.zip")
     if st.session_state.replay:
         st.caption("Replay mode: this is a saved run, nothing new was called.")
@@ -413,6 +450,7 @@ def run_trace_panel() -> None:
 def main() -> None:
     init_state()
     sidebar()
+    apply_env()
     step = st.session_state.step
     if step > 0 and st.session_state.run is None:
         st.session_state.step = step = 0

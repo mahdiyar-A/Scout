@@ -1,3 +1,4 @@
+from scout.verify import UNTRUSTED_FIELDS_RULE, sanitized_candidate_json
 from pathlib import Path
 from scout.context import RunContext
 from scout.playbooks import render_playbook
@@ -5,9 +6,9 @@ from scout.schemas import Candidate, FitAssessment, ProductProfile, RUBRIC, Segm
 
 def assess(profile: ProductProfile, segment: Segment, candidate: Candidate, ctx: RunContext) -> FitAssessment:
     book = ctx.playbooks.get(segment.playbook or '', {})
-    payload = f'## PRODUCT PROFILE\n{profile.model_dump_json()}\n\n## SEGMENT\n{segment.model_dump_json()}\n\n## CANDIDATE\n{candidate.model_dump_json()}\n\n## PLAYBOOK\n{render_playbook(book)}'
+    payload = f'## PRODUCT PROFILE\n{profile.model_dump_json()}\n\n## SEGMENT\n{segment.model_dump_json()}\n\n## CANDIDATE\n{sanitized_candidate_json(candidate)}\n\n## PLAYBOOK\n{render_playbook(book)}'
     prompt = Path(__file__).resolve().parent.parent / 'prompts' / 'judge.md'
-    result = ctx.router.call_json('judge', prompt.read_text(encoding='utf-8'), payload, FitAssessment, ctx.trace, task='judge')
+    result = ctx.router.call_json('judge', prompt.read_text(encoding='utf-8') + '\n' + UNTRUSTED_FIELDS_RULE, payload, FitAssessment, ctx.trace, task='judge')
     result.candidate_id = candidate.id
     valid = {e.source_id for e in candidate.evidence}
     seen: set[str] = set()

@@ -22,3 +22,6 @@ cache/
 Thumbs.db
 .vscode/
 .idea/
+
+# local Claude Code settings and third-party skills
+.claude/

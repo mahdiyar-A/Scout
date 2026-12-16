@@ -1,3 +1,4 @@
+from scout.runenv import env, offline
 import json
 import os
 import re
@@ -39,9 +40,9 @@ class Router:
         if provider == 'mock':
             return json.dumps(MockProvider().generate(task, user)), None, None
         config = self.settings['providers'][provider]
-        key = os.getenv(config.get('api_key_env') or '')
+        key = env(config.get('api_key_env') or '')
         client = OpenAI(base_url=config['base_url'], api_key=key or 'ollama', timeout=30, max_retries=0)
-        result = client.chat.completions.create(model=model, messages=[{'role': 'system', 'content': system}, {'role': 'user', 'content': user}], response_format={'type': 'json_object'})
+        result = client.chat.completions.create(model=model, messages=[{'role': 'system', 'content': system}, {'role': 'user', 'content': user}], response_format={'type': 'json_object'}, temperature=0.0 if task in ('judge', 'discovery_extract', 'signals') else 0.3)
         usage = result.usage
         return result.choices[0].message.content or '', usage.prompt_tokens if usage else None, usage.completion_tokens if usage else None
     def call_json(self, tier: str, system: str, user: str, schema_model: type[BaseModel], trace: RunTrace, task: str = '') -> Any:
@@ -50,7 +51,7 @@ class Router:
         for choice in self.settings['tiers'][tier]:
             provider, model = choice['provider'], choice['model']
             config = self.settings['providers'][provider]
-            if provider not in ('ollama', 'mock') and not os.getenv(config.get('api_key_env') or ''):
+            if provider not in ('ollama', 'mock') and not env(config.get('api_key_env') or ''):
                 continue
             prompt = user
             for attempt in range(2):
@@ -110,7 +111,7 @@ def main() -> None:
         config = load_settings()
         router = Router(config)
         for provider, opts in config['providers'].items():
-            if provider == 'mock' or (provider != 'ollama' and not os.getenv(opts.get('api_key_env') or '')):
+            if provider == 'mock' or (provider != 'ollama' and not env(opts.get('api_key_env') or '')):
                 continue
             models = [x['model'] for tier in config['tiers'].values() for x in tier if x['provider'] == provider]
             if not models:

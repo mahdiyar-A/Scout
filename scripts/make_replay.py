@@ -32,6 +32,9 @@ def main() -> None:
     constraints = dict(data.get("constraints") or {})
     constraints["must_not_suggest"] = data.get("must_not_suggest", [])
     constraints["target_country"] = data.get("target_country")
+    import re
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,60}", args.name):
+        sys.exit("--name must be letters, digits, - or _")
     out = ROOT / "demo" / "replay"
     target = out / args.name
     if target.exists():

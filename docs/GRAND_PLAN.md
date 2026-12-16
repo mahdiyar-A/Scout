@@ -166,15 +166,23 @@ Exact model IDs are set in `config.yaml` on day 1 after checking each provider's
 
 ---
 
-## 5. Data sources (all free)
+## 5. Data sources (all free) and the search engine
 
-| Need | Primary | Fallback | Notes |
+Updated 16 Dec after the tool review (see section 14). Discovery is **registry first, then web, then verify**:
+
+| Step | Source | Key? | What it gives |
 |---|---|---|---|
-| Web search | **Tavily** free (about 1,000 searches/month, no card) | `ddgs` Python package (DuckDuckGo, no key) | Cached in SQLite by query |
-| Read a page | **Jina Reader** (`r.jina.ai/<url>`, works keyless, free key raises limits) | `httpx` + `trafilatura` | Cached by URL |
-| Company facts | The company's own site (about, careers, news pages) | Search snippets | Careers pages are a strong "timing trigger" signal |
+| 1. Registry pass | **French company register** `recherche-entreprises.api.gouv.fr` (official, free) | none | Real, active companies by industry code (NAF) and headcount band. Closed companies dropped; companies that refuse commercial prospecting are never shown; directors' names never stored. UK register comes in D5. |
+| 2. Web pass | Search cascade: Exa, Tavily, Firecrawl, Brave (each only if a free key is set), then DuckDuckGo (no key) | optional | Companies with public evidence. The model only extracts names; quotes stay the real snippets; a cited URL must be one the search returned. |
+| 3. Code pass | GitHub organisations, software segments only | none | Tech buyers |
+| 4. Resolve | `scout/resolve.py`, deterministic | n/a | One company per registry id / domain / near-identical name; franchisees in different cities kept apart; groups flagged |
+| 5. Website | name + city search, domain must match the name, directories ignored | n/a | Official site for registry companies |
+| 6. Verify | `scout/verify.py` | n/a | Public address only (no internal IPs), page loads, not parked, names the company; registry companies without a site are kept and flagged |
+| 7. Prioritise | deterministic prior (register, website, sources, size, country) | n/a | Judge budget goes to the most plausible 8 per segment |
 
-No LinkedIn scraping, no personal emails, no paid enrichment APIs. That is both a rule requirement (GDPR) and a frugality point.
+Reading a page: **Jina Reader** (keyless), fallback our own fetch with every redirect re-checked and a 2 MB cap. Everything cached in SQLite.
+
+No LinkedIn scraping, no personal emails or phones (stripped), no person profile pages as evidence, no paid enrichment APIs.
 
 ---
 
@@ -279,6 +287,7 @@ None of these run inside Scout. Scout's runtime is only the free models in secti
   - **D2** `scout/export/`: 5-slide pitch deck (HTML) and one-page PDF per prospect
   - **D3** `playbooks/*.yaml` + `scout/playbook_check.py`: industry knowledge + validator
   - **D4** `evals/golden/`, `evals/grade.py`, `.github/workflows/ci.yml`: golden set, grader, CI
+  - **D5** `scout/sources/registry_uk.py`: UK company register source (Companies House, free key)
 
 Each side only edits its own files. Interfaces are the Pydantic models in `scout/schemas.py` and the function signatures stubbed on `main`. Merge `daniel` into `main` at least twice a day.
 
@@ -290,6 +299,7 @@ Each side only edits its own files. Interfaces are the Pydantic models in `scout
 | H2 | Tue 16 Dec 23:00 | Daniel | Mahdiyar | D1 Signals agent, all playbooks, golden set | Mahdiyar wires Signals between Scout and Judge; evals use the golden set. |
 | H3 | Wed 17 Dec 12:00 | Daniel | Mahdiyar | D2 export | "Download pitch deck / PDF" in Checkpoint C. |
 | H4 | Wed 17 Dec 18:00 | Both | Both | D4 grader + CI from Daniel; deployed link from Mahdiyar | CI guards merges; Daniel tests the live app. |
+| H4b | Wed 17 Dec 18:00 | Daniel | Mahdiyar | D5 UK register | Mahdiyar checks it in a GB run. |
 | H5 | Wed 17 Dec 22:00 | Daniel | Mahdiyar | bug list from testing the deployed app | Fixed before the 10:00 freeze. |
 
 ---
@@ -303,3 +313,32 @@ Each side only edits its own files. Interfaces are the Pydantic models in `scout
 | A judge reads "Claude as brain" and flags paid AI | Clear AI Disclosure: Claude is build-time only; runtime is free tiers, with the trace to prove it. |
 | Deadline time zone confusion | We use 17:00 Paris and aim for 13:00. |
 | Daniel's access to the repo | Daniel is a collaborator and works only on the `daniel` branch. |
+
+
+---
+
+## 14. Re-evaluation with the founder's tools (16 Dec)
+
+**Tools studied and used**
+- **EGM (goldfish reviewers):** fresh-context design review of plan and code, 30 findings (`docs/reviews/goldfish_design_review.md`).
+- **Ponytail + ECC (python-reviewer, security-reviewer):** code and security review, 28 findings (`docs/reviews/code_security_review.md`).
+- **Skill Distill:** method adopted for playbooks and prompts: a strong model writes the skill, the free runtime model runs it 3 times, fix the first divergence, a human accepts. Runs once free keys are in `.env`.
+- **Unslop:** UI de-slop pass before the video.
+- **Agent Reach:** studied; adopted its "ordered tool list with fallbacks" pattern for search. Not installed: its login channels copy browser cookies, a security risk we do not need.
+- **Claude Code Setup:** automation recommender skill added locally.
+- **Connectors:** Firecrawl and Exa used at build time for research; at runtime they are optional free-key sources only (their free credits are one-off, so the keyless path must always work). Crustdata is paid, so not used.
+
+**What changed because of the reviews**
+1. Search engine rebuilt as section 5 (registry first, deterministic matching and verification).
+2. Per-visitor isolation: keys and the offline switch live in a per-session overlay (`scout/runenv.py`), never `os.environ`; shared demo quota rate-limited.
+3. SQLite cache safe across Streamlit threads.
+4. Safe page fetching: no internal addresses, redirects re-checked, size cap.
+5. Budget: page and search budgets raised, 4 AI calls kept back for briefs; running out gives partial results with reasons, never a crash; one failed brief keeps the others.
+6. Re-rank penalties computed from the judge's score each time (no stacking).
+7. Prompt injection: web text fenced or sanitised in every prompt; links and images in briefs limited to the evidence URLs; judge temperature 0.
+8. Personal data: emails, phones and person profile pages removed from evidence.
+9. Path safety: replay names, run ids and download file names restricted.
+
+**Edge cases now covered by tests** (`tests/test_scenarios.py`, `tests/test_resolve_verify.py`, `tests/test_sources.py`): registry + web duplicates, franchisees in different cities, groups and branches, closed companies, opted-out companies, registry-only companies, website lookup that ignores directories, parked domains, listicle pages, injected instructions, model citing URLs it never saw, garbage model output, every search provider failing, page budget running out, founder's own site, never-suggest list, wrong country, same company in two segments, personal profiles, internal URLs, cross-thread cache, visitor isolation, re-rank twice, one failed brief, URL without https, size and country parsing.
+
+**Still open:** UK register (D5), timing signals (D1, Daniel), golden-set evals on live free models once keys are set, Wikidata used only for name lookups (its label search is too slow for discovery).
