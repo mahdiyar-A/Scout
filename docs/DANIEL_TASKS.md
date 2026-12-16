@@ -1,134 +1,146 @@
-# Daniel's Tasks (Scout)
+# Daniel's Tasks: production code (Scout)
 
-Hi Daniel. This file is your brief. You can hand it straight to your own AI agent: it says what you own, what you do not own, the exact file formats, and when each piece is due. Read `docs/GRAND_PLAN.md` first (15 minutes), especially sections 0, 2 and 3.3.
+Daniel, this is your build brief. You can hand it straight to your own AI coding agent. You own **four production modules** of Scout. Each one sits in its own files, behind a fixed interface, so your code and Mahdiyar's merge cleanly. Read `docs/GRAND_PLAN.md` sections 2, 3 and 6 first (15 minutes).
 
-**Deadline for everything: Thursday 18 Dec, 13:00 Paris time** (hard Devpost deadline is 17:00 Paris).
-
----
-
-## Your role in one line
-
-You make Scout *smart about industries*, *provably useful*, and *ready to submit*. Mahdiyar builds the app; you build the knowledge it reads, the tests that prove it works, and everything the judges read and watch.
-
-## What you own
-
-1. `playbooks/*.yaml`: industry common sense files the agents read at runtime.
-2. `evals/golden/*.json`: demo products and expected answers (our test set).
-3. The **Time-Saved study** (manual baseline timing).
-4. `docs/submission/*.md`: all Devpost text sections.
-5. The **demo video** (script, edit, upload) and gallery images in `media/`.
-6. **Founder testing**: use the deployed app with no help and report what confuses you.
-
-## What you do NOT own (please don't change)
-
-- Anything in `scout/`, `app.py`, `requirements.txt`, `config.yaml`, `evals/run_evals.py`. That is Mahdiyar's code.
-- The `main` branch. Work on `daniel`; Mahdiyar merges.
-- API keys. **Never commit a key, `.env` file, or screenshot that shows a key.** The repo is public.
-- Model or provider choices (they must stay free-tier; ask Mahdiyar before suggesting a change).
-
-## Rules your AI agent must follow
-
-- Write in clear, plain English. No hype words.
-- Industry facts must be general and reasonable (how a sector buys, what it worries about). No invented statistics. If you cite a number, add a source URL.
-- **No real people's names or personal data** anywhere (GDPR rule of the hackathon). Use roles like "Operations Director".
-- Demo companies in golden sets are fictional products; expected prospects can be real *types* of companies, not named people.
-- Everything AI-drafted must be read and corrected by you before committing. We declare AI-assisted writing in the AI Disclosure.
-
-## How your work connects to Mahdiyar's
-
-See the hand-off table in `docs/GRAND_PLAN.md` section 12. In short: you hand over **H1** (construction + healthcare playbooks, Tue 14:00), **H2** (golden set + remaining playbooks, Tue 22:00) and **H4** (test notes, Wed 20:00). Mahdiyar hands you **H3** (deployed link, Wed 13:00) and **H5** (real run numbers for the AI Disclosure, Wed 22:00). If you are early, push early; if you are late, tell Mahdiyar, because his test runs wait on H1 and H2.
+**Your branch:** `daniel`. **Code freeze:** Thursday 18 Dec, 10:00 Paris time.
 
 ---
 
-## Task 1: Industry Playbooks (highest priority, start now)
+## The split in one picture
 
-**Due:** construction + healthcare clinics by **Tue 16 Dec 14:00**; the rest by **Tue 16 Dec 22:00**.
+```
+Mahdiyar (branch mahdiyar)                 Daniel (branch daniel)
+---------------------------                ------------------------------
+scout/llm.py        model router           D1 scout/agents/signals.py   Signals agent (timing triggers)
+scout/agents/analyst, strategist,          D2 scout/export/             Pitch deck + PDF export
+       scout, judge, writer                D3 playbooks/*.yaml          Industry knowledge (product data)
+scout/orchestrator.py  pipeline               scout/playbook_check.py   + validator
+app.py              Streamlit UI           D4 evals/golden/*.json       Golden test set
+evals/run_evals.py  eval runner               evals/grade.py            Quality grader
+                                              .github/workflows/ci.yml  CI (tests on every push)
+```
 
-Make one YAML file per sector in `playbooks/`, copying `playbooks/_TEMPLATE.yaml` exactly (same keys, the code depends on them). File names are lowercase with underscores.
+Mahdiyar wires your modules into the pipeline and the app. You never edit his files; he never edits yours.
 
-Sectors, in priority order:
-1. `construction.yaml` (needed for the SiteSnap demo)
-2. `healthcare_clinics.yaml` (needed for the ShiftPilot demo)
-3. `retail.yaml`
-4. `logistics.yaml`
-5. `manufacturing.yaml`
-6. `hospitality.yaml`
-7. `professional_services.yaml` (law, accounting, consulting)
-8. `saas_tech.yaml`
-9. `education.yaml`
-10. `public_sector.yaml`
-11. `agriculture.yaml`
-12. `finance_insurance.yaml`
+## Rules for you and your AI agent
 
-Quality bar for each file: a sales person new to that industry should read it and know who buys, what triggers a purchase, what scares them, and how to search for good-fit companies. Include French search patterns where useful (our jury is in Paris).
+- Python 3.11+, type hints, small functions, plain code (no LangChain/CrewAI).
+- **Only free resources at runtime.** Any AI call goes through Mahdiyar's router: `ctx.router.call_json(tier, system, user, SchemaModel, ctx.trace, task="...")`. Never call a paid API, never add a new provider yourself.
+- **Never commit a key or `.env`.** The repo is public.
+- **No personal data**: companies and roles only, never names of real people, emails or phone numbers (GDPR rule of the hackathon).
+- Every module ships with **offline pytest tests** (`SCOUT_PROVIDER_OVERRIDE=mock`, `SCOUT_OFFLINE=1`), and `python -m pytest -q` must pass before you push.
+- Only touch your files listed above (plus new test files named `tests/test_d*.py`).
 
-**Done when:** at least 8 files exist, each passes the template keys, and you have read every line.
+## Setup (15 minutes)
 
-## Task 2: Golden test set
+```powershell
+git clone https://github.com/mahdiyar-A/Scout.git
+cd Scout
+git checkout daniel
+git merge origin/main          # get the latest core code
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pytest -q
+$env:SCOUT_PROVIDER_OVERRIDE='mock'; .venv\Scripts\python -m scout.orchestrator --product tests/fixtures/golden/sitesnap.json --auto --offline
+```
 
-**Due:** Tue 16 Dec 22:00.
-
-Make 3 files in `evals/golden/` following `evals/golden/_TEMPLATE.json`:
-1. `sitesnap.json`: drone photo progress reports for mid-size construction contractors in France.
-2. `shiftpilot.json`: staff scheduling for independent dental and physio clinics (France or UK).
-3. `b2c_edge.json`: a consumer product (for example a meal-kit app) where the right answer is "this is B2C; target channel partners and communities, not companies as buyers".
-
-For each, write: the product description a founder would paste, the segments a good analyst would pick, what should never be suggested, and 3 to 5 "example good-fit company types" with the signals that make them good.
-
-**Done when:** 3 valid JSON files (paste each into jsonlint.com to check).
-
-## Task 3: Time-Saved study
-
-**Due:** Tue 16 Dec, before you go to bed (manual part); Wed 17 Dec evening (Scout part).
-
-1. **Manual run (do this before you see Scout's output):** for SiteSnap, with a stopwatch, find 5 real companies that would be good prospects and write 3 lines on why each fits, with sources. Use only Google and normal browsing. Record total minutes and minutes per prospect. Note what was slow.
-2. **Scout run (once the app is deployed):** same product, count only your own time (typing input, three checkpoints, edits). Record minutes.
-3. Write `docs/submission/time_saved.md`: task description, method, both timings, per-prospect numbers, honest caveats (one tester, you knew the product, etc.).
-
-## Task 4: Devpost submission documents
-
-**Due:** drafts Wed 17 Dec 13:00; final Thu 18 Dec 11:00.
-
-Create in `docs/submission/`:
-- `story.md`: Devpost project story (Inspiration, What it does, How we built it, Challenges, Accomplishments, What we learned, What's next). English.
-- `ai_disclosure.md`: table of every model, provider and tool, its role, plan (free tier / open-weight / build-time only), and calls and tokens per run. **Important:** Claude, Claude Code and Codex are *build-time only*; Scout's runtime uses only free tiers. Mahdiyar gives you the per-run numbers from the run trace on Wed evening.
-- `human_judgment.md`: what Scout does vs what the founder decides at each of the 3 checkpoints, and why (see plan section 2).
-- `responsible_ai.md`: data used (public web pages + founder's input only), privacy (no personal data, companies only; Gemini free-tier data note), known limitations, bias (sector and country bias of web search, English-first models, large companies being easier to find), failure cases (hallucinated companies, stale pages, rate limits) and how Scout handles each.
-- `time_saved.md` (from Task 3).
-
-Your AI agent can draft these from `GRAND_PLAN.md`, but every number must come from real runs, not guesses.
-
-## Task 5: Demo video and images
-
-**Due:** script Wed 17 Dec 18:00; final video uploaded Thu 18 Dec 11:00.
-
-- Script follows plan section 8 (max 3:00, must show the human checkpoints).
-- Mahdiyar records the screen run; you write the voice-over, edit, add captions, and upload to YouTube (public or unlisted).
-- Make 4 to 6 gallery images for Devpost in `media/` (screens of each checkpoint, architecture diagram, time-saved chart). Export the architecture diagram from the Mermaid block in the plan (mermaid.live, PNG).
-
-## Task 6: Founder testing
-
-**Due:** Wed 17 Dec 20:00.
-
-When Mahdiyar posts the deployed link, use Scout as if you were a founder who has never seen it. Do not ask for help. Write every confusing moment, error or slow step into `docs/submission/test_notes.md` (or as GitHub issues). If you can, get one or two classmates to try it and write down one honest quote each (first name only, with their permission).
+The last command runs the whole pipeline with fake offline models, so you can see the data your modules receive. Read `scout/schemas.py`: those Pydantic models are the contract between all modules. (The core code lands on `main` during Tuesday; until then, start with D3 and D4's golden set, which need no code.)
 
 ---
 
-## How to hand in your work
+## D1: Signals agent (`scout/agents/signals.py`), highest priority
 
-- You are a collaborator on GitHub. Accept the invite if you have not, then clone: `git clone https://github.com/mahdiyar-A/Scout.git`.
-- `git checkout daniel`, commit often with clear messages, `git push`. Tell Mahdiyar when a batch is ready to merge.
-- Only touch: `playbooks/`, `evals/golden/`, `docs/submission/`, `media/`.
+**What:** for each kept candidate, find **timing triggers**: hiring, new sites or offices, tenders won, funding, expansion, new regulation that hits them. This feeds the Judge's `timing_trigger` score (15 of 100 points) and the brief's "Pain and trigger" section. Today nothing fills it, so this is real score quality.
+
+**Interface (fixed; a stub with this signature is on `main`):**
+```python
+def find_signals(profile: ProductProfile, segment: Segment, candidate: Candidate, ctx: RunContext) -> list[Evidence]:
+    """Return 0-3 new Evidence items about timing triggers for this company. Never raise for 'nothing found'."""
+```
+
+**How:**
+1. Build 1 or 2 queries from the company name + the segment's `buying_signals` and the playbook's `buying_signals` (e.g. `"<name>" recrute`, `"<name>" nouveau chantier 2026`, `"<name>" careers`).
+2. Use `scout.tools.search.search(query, ctx.trace, ctx.guard, cache=ctx.cache)`; optionally read the company's `/careers` or `/news` page with `scout.tools.reader.read(url, ctx.trace, ctx.guard, ctx.cache)`.
+3. One `fast` tier LLM call to keep only results that are really about this company and really a trigger, returning their indexes; build `Evidence(source_id="s<n>", url, title, snippet)` using the **real** search snippet text (never model-written quotes).
+4. Respect the budget: catch `scout.llm.BudgetExceeded` and return what you have.
+5. Offline mode: put your canned answer in a new file `scout/mock_signals.py` with `generate_signals(user: str) -> dict`. Mahdiyar routes `task == "signals"` to it.
+
+**Done when:** `tests/test_d1_signals.py` passes offline (finds signals for a synthetic company, ignores results about other companies, returns `[]` cleanly on budget exhaustion), and you have run it live once on 3 real companies with a free key.
+
+**Due:** Tue 16 Dec, 23:00 Paris.
+
+## D2: Pitch deck + PDF export (`scout/export/`)
+
+**What:** the founder's deliverable per prospect: a **5-slide mini pitch** ("Why <company>, why now") plus a clean one-page PDF of the brief. This is the "simple presentation per prospect" in our product idea.
+
+**Interface (stubs on `main`):**
+```python
+# scout/export/pitch.py
+def brief_to_slides(brief: Brief, profile: ProductProfile) -> list[dict]:
+    """5 slides: title, their situation (sourced), pain + trigger, how the product helps, next step + questions.
+    Each dict: {title, bullets: [str], sources: [source_id]}. Pure function, no AI call."""
+def render_deck_html(briefs: list[Brief], profile: ProductProfile) -> str:
+    """One self-contained HTML file (inline CSS, no external assets), one section per slide,
+    arrow-key navigation, prints nicely to PDF."""
+# scout/export/pdf.py
+def brief_to_pdf(markdown_text: str) -> bytes:
+    """One-page PDF of the (founder-edited) brief markdown. Pure-Python library (e.g. fpdf2),
+    so it works on Streamlit Cloud without system packages."""
+```
+If you add a library, list it in a new file `requirements-daniel.txt` and tell Mahdiyar (he merges it into `requirements.txt`).
+
+**Done when:** `tests/test_d2_export.py` passes (5 slides per brief, every factual bullet keeps its source id, HTML has no external URLs except source links, PDF bytes start with `%PDF`), and a sample deck from the offline run looks good in a browser.
+
+**Due:** Wed 17 Dec, 12:00 Paris.
+
+## D3: Industry playbooks + validator (`playbooks/`, `scout/playbook_check.py`)
+
+**What:** the industry knowledge the Strategist and Judge read at runtime. This is product data, and it decides whether small free models give expert answers or generic ones.
+
+1. One YAML per sector in `playbooks/`, copying `playbooks/_TEMPLATE.yaml` keys exactly: `construction`, `healthcare_clinics` (these two first: the demo uses them), then `retail`, `logistics`, `manufacturing`, `hospitality`, `professional_services`, `saas_tech`, `education`, `public_sector`, `agriculture`, `finance_insurance`. Your AI agent can draft; you check every line. No invented statistics. Include French search patterns.
+2. `scout/playbook_check.py`: `validate(path) -> list[str]` (errors: missing keys, wrong types, empty lists, `reviewed_by_human` not true) and a CLI `python -m scout.playbook_check playbooks/` that exits 1 on any error.
+
+**Done when:** at least 8 playbooks pass the validator, and `tests/test_d3_playbooks.py` validates every file in `playbooks/`.
+
+**Due:** construction + healthcare by **Tue 16 Dec 14:00**; the rest by Tue 23:00.
+
+## D4: Golden set, grader and CI (`evals/golden/`, `evals/grade.py`, `.github/workflows/ci.yml`)
+
+**What:** proof that Scout works (reliability is 20% of the score).
+
+1. `evals/golden/sitesnap.json`, `shiftpilot.json`, `b2c_edge.json` following `evals/golden/_TEMPLATE.json` (the three products are in plan section 8).
+2. `evals/grade.py`: reads a finished run folder (`runs/<id>/`) and the golden file. Deterministic checks first (sources exist, positive scores cited, must-not-suggest absent, brief sections non-empty), then an optional `--llm` pass where the `judge` tier grades 5 random briefs 1 to 5 for "specific, sourced, useful". Writes `evals/grades.md`. Interface: `grade_run(run_dir: Path, golden: dict) -> dict`.
+3. `.github/workflows/ci.yml`: on every push and PR, set up Python, install `requirements.txt`, run `pytest -q` with `SCOUT_PROVIDER_OVERRIDE=mock` and `SCOUT_OFFLINE=1`, then `python -m scout.playbook_check playbooks/`.
+
+**Done when:** CI is green on `daniel`, and `python evals/grade.py runs/<id> evals/golden/sitesnap.json` prints a grade table for an offline run.
+
+**Due:** golden set Tue 23:00; grader + CI Wed 17 Dec 18:00.
+
+---
+
+## Hand-offs with Mahdiyar
+
+| When (Paris) | You give | Mahdiyar gives |
+|---|---|---|
+| Tue 16 Dec 14:00 | construction + healthcare playbooks (D3) | `main` has the working core + stubs for your interfaces |
+| Tue 16 Dec 23:00 | D1 Signals agent, golden set, all playbooks | wires `find_signals` into the pipeline between Scout and Judge |
+| Wed 17 Dec 12:00 | D2 export | "Download pitch deck" and "Download PDF" in Checkpoint C |
+| Wed 17 Dec 18:00 | D4 grader + CI | deployed app link for you to test |
+| Wed 17 Dec 22:00 | bug list from testing the deployed app | fixes before freeze |
+
+To hand over: push to `daniel` and tell Mahdiyar. He merges `daniel` into `main`.
+
+## After code freeze (both together, Thursday 18 Dec)
+
+The Devpost page and demo video are done together after the freeze. They are not part of this coding split.
 
 ## Checklist
 
-- [ ] construction.yaml, healthcare_clinics.yaml (Tue 14:00)
-- [ ] 8+ playbooks total (Tue 22:00)
-- [ ] 3 golden JSON files (Tue 22:00)
-- [ ] Manual baseline timing (Tue night)
-- [ ] Submission doc drafts (Wed 13:00)
-- [ ] Video script (Wed 18:00)
-- [ ] Founder test notes (Wed 20:00)
-- [ ] Scout timing + final numbers in docs (Wed night)
-- [ ] Video uploaded, images ready (Thu 11:00)
-- [ ] Devpost submitted together with Mahdiyar (Thu 13:00)
+- [ ] Setup done, offline pipeline runs on your machine
+- [ ] D3: construction + healthcare playbooks (Tue 14:00)
+- [ ] D1: Signals agent + tests (Tue 23:00)
+- [ ] D3: 8+ playbooks + validator (Tue 23:00)
+- [ ] D4: 3 golden files (Tue 23:00)
+- [ ] D2: pitch deck + PDF export + tests (Wed 12:00)
+- [ ] D4: grader + CI green (Wed 18:00)
+- [ ] Tested deployed app, bug list sent (Wed 22:00)

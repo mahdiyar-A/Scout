@@ -6,7 +6,13 @@ Design reference: `docs/GRAND_PLAN.md` sections 3 to 7.
 
 ## How your work connects to Daniel's
 
-See the hand-off table in `docs/GRAND_PLAN.md` section 12. You receive **H1** (2 playbooks, Tue 14:00), **H2** (golden set, Tue 22:00) and **H4** (test notes, Wed 20:00). You owe Daniel **H3** (deployed link + checkpoint screenshots, Wed 13:00) and **H5** (run trace numbers, Wed 22:00). Until H1/H2 land, build and test against `tests/fixtures/`.
+Daniel writes four production modules (see `docs/DANIEL_TASKS.md` and plan section 12): **D1** Signals agent, **D2** pitch deck + PDF export, **D3** playbooks + validator, **D4** golden set, grader, CI. You keep their stubs on `main` with the agreed signatures, and you wire them in:
+- D1 `find_signals(...)`: call it in the orchestrator for each kept candidate, after Scout and before the Judge; append its Evidence to `candidate.evidence`. Route mock `task == "signals"` to `scout.mock_signals.generate_signals`.
+- D2 `render_deck_html(...)`, `brief_to_pdf(...)`: add "Download pitch deck" and "Download PDF" buttons in Checkpoint C.
+- D3: the playbook loader already prefers `playbooks/` over `tests/fixtures/playbooks/`.
+- D4: keep `pytest` green offline so CI passes; run `evals/grade.py` on eval runs.
+
+Never edit Daniel's files; ask him instead.
 
 ## Day-1 setup (you, 20 minutes)
 
@@ -55,5 +61,5 @@ After M2: run the pipeline on the 3 golden products, then ask Claude Code to gra
 ## Before freeze
 
 - ECC security scan or a manual check that no key is in git history (`git log -p | findstr /i "api_key gsk_ tvly-"`).
-- Record the per-run trace numbers and send them to Daniel for the AI Disclosure.
+- Record the per-run trace numbers for the AI Disclosure (written together after freeze).
 - Generate 2 or 3 Replay runs into `demo/replay/`.
