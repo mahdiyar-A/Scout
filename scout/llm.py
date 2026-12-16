@@ -22,6 +22,12 @@ class BudgetGuard:
 
 class MockProvider:
     def generate(self, task: str, user: str) -> dict[str, Any]:
+        if task == 'signals':
+            try:  # Daniel's D1 offline answers (scout/mock_signals.py), when present
+                from scout.mock_signals import generate_signals
+                return generate_signals(user)
+            except ImportError:
+                return {'keep': []}
         from scout.mock_data import generate
         return generate(task, user)
 

@@ -25,4 +25,4 @@ tiers:
     - {provider: gemini, model: gemini-2.5-flash}
     - {provider: openrouter, model: 'deepseek/deepseek-chat-v3.1:free'}
     - {provider: ollama, model: 'qwen3:8b'}
-budgets: {max_llm_calls: 60, max_pages: 25, max_searches: 15, page_token_limit: 3000}
+budgets: {max_llm_calls: 60, max_pages: 25, max_searches: 20, page_token_limit: 3000}

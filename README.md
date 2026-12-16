@@ -19,7 +19,28 @@ Scout's runtime uses only free tiers and open-weight models (Groq, Gemini, OpenR
 
 ## Run locally
 
-Install steps will be added when the first milestone lands. You will need Python 3.11+ and at least one free API key (or Ollama). Copy `.env.example` to `.env` and fill it in. Never commit `.env`.
+You need Python 3.11+. No key is needed for the offline demo.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m streamlit run app.py
+```
+
+In the app, switch on **Offline demo** to click through the whole flow with sample data, or open **Bring your own free key** and paste a free Groq or Gemini key (2 minutes, no card) for a real run. To keep keys between sessions, copy `.env.example` to `.env` and fill it in. Never commit `.env`.
+
+Command line and checks:
+
+```powershell
+.venv\Scripts\python -m pytest -q                                   # offline tests
+.venv\Scripts\python -m scout.orchestrator --product tests/fixtures/golden/sitesnap.json --auto --offline
+.venv\Scripts\python evals/run_evals.py --offline                    # writes evals/report.md
+.venv\Scripts\python -m scout.llm --ping                             # checks your free keys
+```
+
+## Deploy free (Streamlit Community Cloud)
+
+Point a new app at this repo, main file `app.py`, and add the free keys under **Secrets** (`GROQ_API_KEY = "..."`, etc.). The app reads them from `st.secrets`; visitors can also bring their own key or use the offline demo and saved replays.
 
 ## Team
 

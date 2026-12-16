@@ -6,7 +6,7 @@
       "tier": "fast",
       "tokens_in": 658,
       "tokens_out": 132,
-      "latency_ms": 5.14,
+      "latency_ms": 4.83,
       "ok": true,
       "error": null
     },
@@ -16,7 +16,7 @@
       "tier": "smart",
       "tokens_in": 940,
       "tokens_out": 708,
-      "latency_ms": 0.72,
+      "latency_ms": 0.75,
       "ok": true,
       "error": null
     },
@@ -26,7 +26,7 @@
       "tier": "fast",
       "tokens_in": 1126,
       "tokens_out": 376,
-      "latency_ms": 0.92,
+      "latency_ms": 0.95,
       "ok": true,
       "error": null
     },
@@ -36,7 +36,7 @@
       "tier": "fast",
       "tokens_in": 1039,
       "tokens_out": 191,
-      "latency_ms": 0.35,
+      "latency_ms": 0.36,
       "ok": true,
       "error": null
     },
@@ -56,7 +56,7 @@
       "tier": "judge",
       "tokens_in": 1262,
       "tokens_out": 268,
-      "latency_ms": 0.61,
+      "latency_ms": 0.67,
       "ok": true,
       "error": null
     },
@@ -66,7 +66,7 @@
       "tier": "judge",
       "tokens_in": 1263,
       "tokens_out": 269,
-      "latency_ms": 0.35,
+      "latency_ms": 0.36,
       "ok": true,
       "error": null
     },
@@ -86,7 +86,7 @@
       "tier": "judge",
       "tokens_in": 1260,
       "tokens_out": 267,
-      "latency_ms": 0.38,
+      "latency_ms": 0.37,
       "ok": true,
       "error": null
     },
@@ -96,7 +96,7 @@
       "tier": "judge",
       "tokens_in": 1258,
       "tokens_out": 266,
-      "latency_ms": 0.34,
+      "latency_ms": 0.39,
       "ok": true,
       "error": null
     },
@@ -116,7 +116,7 @@
       "tier": "judge",
       "tokens_in": 1262,
       "tokens_out": 265,
-      "latency_ms": 0.36,
+      "latency_ms": 0.35,
       "ok": true,
       "error": null
     },
@@ -126,7 +126,7 @@
       "tier": "smart",
       "tokens_in": 1211,
       "tokens_out": 286,
-      "latency_ms": 0.37,
+      "latency_ms": 0.32,
       "ok": true,
       "error": null
     },
@@ -136,7 +136,7 @@
       "tier": "smart",
       "tokens_in": 1213,
       "tokens_out": 292,
-      "latency_ms": 0.3,
+      "latency_ms": 0.33,
       "ok": true,
       "error": null
     },
@@ -146,7 +146,7 @@
       "tier": "smart",
       "tokens_in": 1212,
       "tokens_out": 288,
-      "latency_ms": 0.28,
+      "latency_ms": 0.32,
       "ok": true,
       "error": null
     }

@@ -8,6 +8,7 @@ from typing import Any
 from scout.agents.analyst import analyze
 from scout.agents.judge import assess
 from scout.agents.scout import find_candidates
+from scout.agents.signals import find_signals
 from scout.agents.strategist import propose_segments
 from scout.agents.writer import render_markdown, write_brief
 from scout.context import RunContext
@@ -72,8 +73,17 @@ class Run:
         for c in self.candidates:
             if c.status != 'kept':
                 continue
+            segment = next(s for s in self.segments if s.id == c.segment_id)
             try:
-                result = assess(self.profile, next(s for s in self.segments if s.id == c.segment_id), c, self.ctx)
+                extra = find_signals(self.profile, segment, c, self.ctx)
+                known = {e.url for e in c.evidence}
+                c.evidence += [e for e in extra if e.url not in known]
+            except BudgetExceeded:
+                pass
+            except Exception as exc:  # a signals failure must never break the run
+                self.ctx.log(f'Signals skipped for {c.name}: {type(exc).__name__}')
+            try:
+                result = assess(self.profile, segment, c, self.ctx)
             except BudgetExceeded:
                 c.status, c.drop_reason = 'dropped', 'Not scored: free-tier budget for this run was used up'
                 self.ctx.log(f'Budget reached, {c.name} not scored')
