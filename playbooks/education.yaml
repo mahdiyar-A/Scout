@@ -1,0 +1,37 @@
+sector: education
+display_name: Education and training
+match_keywords: [education, éducation, school, école, formation, organisme de formation, enseignement]
+sub_segments:
+  - name: Independent training providers
+    size_hint: Small to mid-sized training organizations
+    notes: Manage trainers, learner schedules, course administration, and employer relationships.
+  - name: Schools and education operators
+    size_hint: Single institution or multi-campus organization
+    notes: Coordinate teaching operations, student services, facilities, and education records.
+buyer_roles:
+  - title: Training Director
+    cares_about: [course delivery, trainer capacity, learner experience]
+  - title: School Operations Manager
+    cares_about: [timetables, staffing, administration, service continuity]
+buying_signals:
+  - New campus, program, or training offering
+  - Recruitment of teachers, trainers, or student services staff
+  - Publicly announced expansion or institutional partnership
+budget_cycle: Often aligned with academic calendars, training cohorts, annual budgets, or public procurement schedules.
+typical_price_tolerance: Procurement and budget authority vary widely; account for academic calendars and implementation windows.
+regulation_and_risks:
+  - Children or learner data require careful access controls and privacy-by-design.
+  - Public and accredited providers may have formal procurement or reporting requirements.
+pains:
+  - Timetable changes and staff availability can create significant coordination work.
+  - Learner administration and attendance records may be spread across systems.
+red_flags:
+  - A product needing sensitive learner data without appropriate safeguards.
+  - A prospect without decision authority over the institution's relevant workflow.
+vocabulary: [rentrée, établissement, apprenant, formateur, calendrier scolaire, alternance, organisme]
+search_patterns:
+  - "organisme de formation {region} recrute formateur"
+  - "école {region} ouverture nouveau campus"
+  - "centre de formation France nouvelle formation recrutement"
+sources_used: [https://www.education.gouv.fr/, https://travail-emploi.gouv.fr/formation-professionnelle]
+reviewed_by_human: true

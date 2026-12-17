@@ -1,0 +1,37 @@
+sector: manufacturing
+display_name: Manufacturing and industrial production
+match_keywords: [manufacturing, manufacturer, industrie, industriel, usine, production, fabrication]
+sub_segments:
+  - name: Discrete manufacturers
+    size_hint: Small and mid-sized production businesses
+    notes: Build products from components and coordinate production orders, equipment, and quality checks.
+  - name: Process manufacturers
+    size_hint: Plants with continuous or batch production
+    notes: Manage production runs, equipment, materials, traceability, and safety.
+buyer_roles:
+  - title: Plant Manager
+    cares_about: [production continuity, delivery commitments, safety]
+  - title: Quality Manager
+    cares_about: [product conformity, traceability, corrective actions]
+buying_signals:
+  - New production line, facility, or announced capacity expansion
+  - Hiring production, maintenance, quality, or industrial engineering staff
+  - Public investment or modernization project announcement
+budget_cycle: Typically aligned with capital planning, plant shutdown windows, and production-system approvals.
+typical_price_tolerance: Consider implementation effort, operational downtime, and integration with existing production systems.
+regulation_and_risks:
+  - Machinery and workplace safety duties are central to plant operations.
+  - Quality, traceability, and environmental obligations vary by product and process.
+pains:
+  - Unplanned downtime and production changes affect delivery and resource planning.
+  - Quality records and shop-floor information can be distributed across systems.
+red_flags:
+  - A product that cannot operate reliably in the prospect's production environment.
+  - A business that only designs or resells products without operating production.
+vocabulary: [atelier, ligne de production, ordonnancement, maintenance, qualité, traçabilité, rendement]
+search_patterns:
+  - "industrie {region} nouvelle ligne de production"
+  - "usine {region} recrute responsable maintenance"
+  - "industriel France investissement modernisation site"
+sources_used: [https://www.insee.fr/fr/metadonnees/nafr2/section/C, https://www.inrs.fr/]
+reviewed_by_human: true

@@ -1,0 +1,37 @@
+sector: agriculture
+display_name: Agriculture and farming
+match_keywords: [agriculture, agricole, farming, farm, agriculteur, exploitation, élevage, viticulture]
+sub_segments:
+  - name: Crop farms and growers
+    size_hint: Independent farm or producer group
+    notes: Manage seasonal field work, inputs, equipment, harvest, and market requirements.
+  - name: Livestock and mixed farms
+    size_hint: Independent farm or multi-site operator
+    notes: Coordinate animal care, feeding, labor, compliance records, and production planning.
+buyer_roles:
+  - title: Farm Manager
+    cares_about: [seasonal operations, labor, yield quality, operating costs]
+  - title: Cooperative Operations Manager
+    cares_about: [member services, collection, traceability, supply coordination]
+buying_signals:
+  - New farm facility, processing capability, or production activity
+  - Recruitment for agricultural or seasonal operations
+  - Public investment, modernization, or cooperative initiative
+budget_cycle: Seasonal cash flow, harvest cycles, subsidy programs, and equipment planning influence purchase timing.
+typical_price_tolerance: Account for seasonality and farm cash flow; show practical value in the specific production context.
+regulation_and_risks:
+  - Food safety, environmental, animal welfare, and traceability duties depend on the activity.
+  - Avoid unsupported claims about yield gains, pesticide use, or environmental impact.
+pains:
+  - Weather and seasonal variation make planning labor and inputs difficult.
+  - Field, equipment, and traceability records can require substantial manual coordination.
+red_flags:
+  - A product that does not match the prospect's crops, livestock, or operating scale.
+  - Claims depending on unverified agronomic or environmental outcomes.
+vocabulary: [exploitation, parcelle, campagne, récolte, coopérative, élevage, traçabilité]
+search_patterns:
+  - "exploitation agricole {region} recrute saisonnier"
+  - "coopérative agricole {region} nouveau projet"
+  - "agriculture France modernisation exploitation"
+sources_used: [https://www.insee.fr/fr/metadonnees/nafr2/section/A, https://agriculture.gouv.fr/]
+reviewed_by_human: true

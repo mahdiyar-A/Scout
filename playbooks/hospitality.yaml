@@ -1,0 +1,37 @@
+sector: hospitality
+display_name: Hospitality, food service, and accommodation
+match_keywords: [hospitality, hôtellerie, hotel, hôtel, restaurant, restauration, hébergement]
+sub_segments:
+  - name: Independent hotels and accommodation
+    size_hint: Single-site or small regional operators
+    notes: Balance guest service, housekeeping, maintenance, booking channels, and seasonal demand.
+  - name: Restaurants and food-service groups
+    size_hint: Independent venue or multi-location operator
+    notes: Coordinate front and back of house, staffing, reservations, and supply needs.
+buyer_roles:
+  - title: General Manager
+    cares_about: [guest experience, service continuity, operating costs]
+  - title: Restaurant or Hotel Operations Manager
+    cares_about: [staff coverage, occupancy, service quality]
+buying_signals:
+  - New venue or accommodation opening
+  - Recruitment ahead of a season or expansion
+  - Public renovation, rebranding, or new-location announcement
+budget_cycle: Often driven by seasonal planning, refurbishment, new openings, or annual operating plans.
+typical_price_tolerance: Keep setup simple and pricing clear; demonstrate value during both busy and quieter periods.
+regulation_and_risks:
+  - Food hygiene, accessibility, fire safety, and employment obligations may apply depending on the operation.
+  - Guest information and booking data must be handled with appropriate privacy controls.
+pains:
+  - Demand varies by season and service periods, making staffing and purchasing harder.
+  - Guest requests, bookings, and operational tasks can be spread across tools.
+red_flags:
+  - A business without direct hospitality operations when the product requires venue-level use.
+  - A product that cannot support the prospect's seasonal or shift-based workflow.
+vocabulary: [saison, réservation, taux d’occupation, service, réception, salle, hébergement]
+search_patterns:
+  - "hôtel {region} ouverture nouvel établissement"
+  - "restaurant {region} recrute équipe ouverture"
+  - "hôtellerie France rénovation nouvel hôtel"
+sources_used: [https://www.insee.fr/fr/metadonnees/nafr2/section/I, https://www.economie.gouv.fr/entreprises]
+reviewed_by_human: true

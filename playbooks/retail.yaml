@@ -1,0 +1,37 @@
+sector: retail
+display_name: Retail and commerce
+match_keywords: [retail, retailer, commerce, commerce de détail, magasin, boutique, point de vente]
+sub_segments:
+  - name: Multi-location retailers
+    size_hint: Retailers operating several stores
+    notes: Coordinate local operations, inventory, staffing, promotions, and shared reporting.
+  - name: Independent specialist shops
+    size_hint: Single-site or small local retail business
+    notes: Often owner-operated, with limited time for new systems and administration.
+buyer_roles:
+  - title: Retail Operations Manager
+    cares_about: [store execution, staffing, inventory availability]
+  - title: Store Owner
+    cares_about: [cash flow, customer experience, practical ease of use]
+buying_signals:
+  - New store opening or announced location expansion
+  - Hiring store managers or retail operations staff
+  - Public announcement of a new commerce or inventory system
+budget_cycle: Purchases may follow annual planning, seasonal preparation, or a store opening; timing differs by retailer.
+typical_price_tolerance: Small retailers need straightforward pricing; multi-store solutions should show value per location.
+regulation_and_risks:
+  - Consumer sales, returns, pricing, and product claims are subject to applicable consumer rules.
+  - Payment and customer-data features require careful security and privacy controls.
+pains:
+  - Keeping stock information and store execution consistent across locations is demanding.
+  - Seasonal staffing and changing demand can complicate store operations.
+red_flags:
+  - A product that only serves online sellers when the target is physical stores.
+  - Retailers whose operating model does not match the product's required workflow.
+vocabulary: [point de vente, rayon, stock, réassort, caisse, merchandising, commerce de proximité]
+search_patterns:
+  - "enseigne ouvre nouveau magasin {region}"
+  - "commerce de détail {region} recrute responsable magasin"
+  - "enseigne magasins France nouveau point de vente"
+sources_used: [https://www.insee.fr/fr/metadonnees/nafr2/section/G, https://www.economie.gouv.fr/dgccrf]
+reviewed_by_human: true

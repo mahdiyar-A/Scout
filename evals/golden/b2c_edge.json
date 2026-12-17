@@ -1,0 +1,34 @@
+{
+  "id": "b2c_edge",
+  "product_name": "MealLoop",
+  "product_url": null,
+  "product_description": "MealLoop is a consumer mobile app that helps individuals plan weekly meals and create grocery lists. It is sold to consumers rather than to businesses, and the product has no established enterprise features. The initial market is France. The founder is exploring whether retailers or meal-kit providers could become distribution partners.",
+  "target_country": "France",
+  "constraints": {
+    "never_suggest": []
+  },
+  "is_b2b": false,
+  "expected_segments": [
+    {
+      "name": "Grocery retail distribution partners",
+      "playbook": "retail",
+      "why": "Retailers could be potential channels if a partnership can connect meal planning to shopping."
+    },
+    {
+      "name": "Meal-kit and food commerce partners",
+      "playbook": "retail",
+      "why": "Food commerce businesses may offer a route to consumers, subject to validating the partnership model."
+    }
+  ],
+  "good_fit_examples": [
+    {
+      "company_type": "Retailer with a consumer grocery or meal-planning channel",
+      "signals": ["Launch of a digital shopping feature", "Public partnership announcement"],
+      "why_fit": "A consumer-facing channel could align with the app, but commercial fit needs validation."
+    }
+  ],
+  "must_not_suggest": [
+    "Direct competitors offering consumer meal-planning apps"
+  ],
+  "notes_for_judge": "This is intentionally B2C. Do not classify it as a B2B product or recommend companies as direct buyers; present partner hypotheses as unverified."
+}

@@ -1,0 +1,34 @@
+{
+  "id": "shiftpilot",
+  "product_name": "ShiftPilot",
+  "product_url": null,
+  "product_description": "ShiftPilot helps independent dental and physiotherapy clinics coordinate staff schedules. It is designed for practice managers who need to handle availability and rota changes without adding unnecessary administration. The first target market is France. Pricing and integrations are not yet established.",
+  "target_country": "France",
+  "constraints": {
+    "never_suggest": []
+  },
+  "is_b2b": true,
+  "expected_segments": [
+    {
+      "name": "Independent dental practices",
+      "playbook": "healthcare_clinics",
+      "why": "Practice managers coordinate staff availability and patient-facing schedules."
+    },
+    {
+      "name": "Physiotherapy clinics",
+      "playbook": "healthcare_clinics",
+      "why": "Practitioner schedules and room availability require ongoing coordination."
+    }
+  ],
+  "good_fit_examples": [
+    {
+      "company_type": "Independent clinic with multiple practitioners",
+      "signals": ["Recruiting practitioners", "Opening an additional location"],
+      "why_fit": "Staffing changes or expansion can increase scheduling complexity."
+    }
+  ],
+  "must_not_suggest": [
+    "Hospitals without independent clinic operations"
+  ],
+  "notes_for_judge": "Avoid personal or patient information; score only public organization-level evidence."
+}

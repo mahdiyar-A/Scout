@@ -1,0 +1,37 @@
+sector: saas_tech
+display_name: Software and technology businesses
+match_keywords: [SaaS, software, logiciel, technology, tech, éditeur, cloud, API]
+sub_segments:
+  - name: B2B software vendors
+    size_hint: Early-stage to established software teams
+    notes: Sell subscriptions or licenses and balance product development, onboarding, and retention.
+  - name: IT and digital service providers
+    size_hint: Specialist or regional delivery teams
+    notes: Implement, integrate, secure, or operate technology for customer organizations.
+buyer_roles:
+  - title: Chief Technology Officer
+    cares_about: [architecture, security, reliability, engineering capacity]
+  - title: Product or Engineering Manager
+    cares_about: [delivery throughput, product quality, team coordination]
+buying_signals:
+  - Hiring engineers, product staff, or customer success roles
+  - Launch of a new product, platform, or major capability
+  - Public funding or expansion announcement
+budget_cycle: Software purchases may be made by a team lead or leadership and depend on renewal, roadmap, and security review cycles.
+typical_price_tolerance: Buyers compare implementation effort, security posture, integration fit, and recurring subscription costs.
+regulation_and_risks:
+  - Customer data, security controls, and processor responsibilities need clear treatment.
+  - Avoid claiming compliance certifications unless independently verified.
+pains:
+  - Product teams balance feature delivery with maintenance, support, and reliability work.
+  - Tool sprawl and integration overhead can reduce engineering focus.
+red_flags:
+  - A solution that duplicates a core product or directly competes with the target vendor.
+  - Requirements for customer data access or certifications the product cannot meet.
+vocabulary: [déploiement, intégration, feuille de route, mise en production, abonnement, API, équipe produit]
+search_patterns:
+  - "éditeur logiciel {region} recrute développeur"
+  - "entreprise SaaS France lancement nouvelle plateforme"
+  - "startup logiciel {region} levée de fonds recrutement"
+sources_used: [https://www.insee.fr/fr/metadonnees/nafr2/section/J, https://www.cnil.fr/fr/rgpd-et-professionnels]
+reviewed_by_human: true

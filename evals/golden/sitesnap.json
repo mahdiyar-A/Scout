@@ -1,0 +1,36 @@
+{
+  "id": "sitesnap",
+  "product_name": "SiteSnap",
+  "product_url": null,
+  "product_description": "SiteSnap turns periodic drone photos into progress reports for construction teams. It is intended for mid-size contractors working across active sites in France. The product helps operations teams share visual updates with project stakeholders. Pricing and drone permissions are still to be validated.",
+  "target_country": "France",
+  "constraints": {
+    "company_size": "50-500 employees",
+    "never_suggest": []
+  },
+  "is_b2b": true,
+  "expected_segments": [
+    {
+      "name": "Mid-size general contractors in France",
+      "playbook": "construction",
+      "why": "They coordinate several active construction sites and need to report progress."
+    },
+    {
+      "name": "Public-works contractors",
+      "playbook": "construction",
+      "why": "Project milestones and tender awards can create timely reporting needs."
+    }
+  ],
+  "good_fit_examples": [
+    {
+      "company_type": "Regional contractor operating multiple sites",
+      "signals": ["New construction project", "Hiring site managers"],
+      "why_fit": "New projects may create a timely need to coordinate and communicate site progress."
+    }
+  ],
+  "must_not_suggest": [
+    "DroneVue",
+    "Architecture-only firms"
+  ],
+  "notes_for_judge": "All offline demo companies are fictional. Do not treat synthetic evidence as real market evidence."
+}

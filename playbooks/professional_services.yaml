@@ -1,0 +1,37 @@
+sector: professional_services
+display_name: Professional and business services
+match_keywords: [professional services, services professionnels, conseil, consultant, cabinet, agence, expertise]
+sub_segments:
+  - name: Specialist consultancies
+    size_hint: Small to mid-sized expert firms
+    notes: Deliver projects through teams of consultants and specialist knowledge.
+  - name: Business service agencies
+    size_hint: Independent agency or multi-disciplinary firm
+    notes: Manage recurring client work, delivery capacity, and client communication.
+buyer_roles:
+  - title: Managing Partner
+    cares_about: [client retention, delivery quality, firm profitability]
+  - title: Operations Manager
+    cares_about: [team capacity, project visibility, repeatable processes]
+buying_signals:
+  - Recruitment of consultants or delivery specialists
+  - Opening of a new office or practice area
+  - Publicly announced new client contract or service offering
+budget_cycle: Decisions may be partner-led and tied to annual planning, new client work, or practice expansion.
+typical_price_tolerance: Show impact on billable work, delivery quality, or administrative time; avoid unsupported ROI promises.
+regulation_and_risks:
+  - Professional secrecy and client confidentiality can constrain data access and hosting choices.
+  - Regulated professions may have sector-specific conduct and record-keeping duties.
+pains:
+  - Staff capacity and project status are difficult to coordinate across client engagements.
+  - Repetitive reporting can reduce time available for client delivery.
+red_flags:
+  - A product that needs confidential client material without a suitable privacy model.
+  - A firm whose work is not delivered through teams or recurring client workflows.
+vocabulary: [mission, client, livrable, charge, cabinet, facturation, temps passé]
+search_patterns:
+  - "cabinet conseil {region} recrute consultant"
+  - "agence {region} nouvelle offre de services"
+  - "cabinet conseil France ouvre nouveau bureau"
+sources_used: [https://www.insee.fr/fr/metadonnees/nafr2/section/M, https://www.cnil.fr/fr/rgpd-et-professionnels]
+reviewed_by_human: true

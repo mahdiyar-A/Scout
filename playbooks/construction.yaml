@@ -1,0 +1,37 @@
+sector: construction
+display_name: Construction and building
+match_keywords: [construction, contractor, BTP, bâtiment, travaux publics, entreprise générale]
+sub_segments:
+  - name: General contractors
+    size_hint: Small to mid-sized construction firms
+    notes: Coordinate multiple trades, suppliers, schedules, and client reporting across projects.
+  - name: Specialist contractors
+    size_hint: Trade contractors with recurring project work
+    notes: Focus on one trade and coordinate crews across client sites.
+buyer_roles:
+  - title: Operations Director
+    cares_about: [project delivery, site coordination, margins]
+  - title: HSE Manager
+    cares_about: [site safety, incident records, regulatory compliance]
+buying_signals:
+  - Award of a public works or construction tender
+  - Start of a new site or large project
+  - Hiring for site management, quality, or safety roles
+budget_cycle: Often tied to project approval, equipment planning, or annual operations budgets.
+typical_price_tolerance: Depends on project economics and company size; demonstrate site-level value before proposing recurring fees.
+regulation_and_risks:
+  - Construction activity is subject to occupational safety duties and project-specific controls.
+  - Drone use requires attention to aviation rules, site permissions, and privacy.
+pains:
+  - Site progress and changes can be difficult to report consistently.
+  - Coordination across subcontractors, schedules, and documents takes operational effort.
+red_flags:
+  - Architecture-only practices that do not deliver construction work.
+  - Firms with no active projects in the product's target geography.
+vocabulary: [chantier, conducteur de travaux, maître d’ouvrage, sous-traitant, réception, appel d’offres]
+search_patterns:
+  - "entreprise BTP {region} nouveau chantier"
+  - "entreprise de construction {region} recrute conducteur de travaux"
+  - "marché public travaux attribué {region}"
+sources_used: [https://www.insee.fr/fr/metadonnees/nafr2/section/F, https://www.boamp.fr/, https://www.oppbtp.com/]
+reviewed_by_human: true

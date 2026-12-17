@@ -3,6 +3,7 @@ import httpx
 import pytest
 from scout.sources.base import CompanyHit, DiscoveryQuery, SourceError
 from scout.sources.registry_fr import FrenchRegistrySource, BAND_TO_TRANCHES, TRANCHE_TO_BAND, naf_codes_for
+from scout.sources.registry_uk import UKRegistrySource
 from scout.sources.wikidata import WikidataSource
 from scout.sources.github_orgs import GitHubOrgSource
 from scout.sources.registry import build_sources
@@ -64,6 +65,7 @@ def test_source_selection():
     assert isinstance(sources['code'][0], GitHubOrgSource)
     assert not build_sources('US', 'restaurant')['code']
     assert not any(isinstance(s, FrenchRegistrySource) for s in build_sources('US', '')['registry'])
+    assert isinstance(build_sources('GB', '')['registry'][0], UKRegistrySource)
 
 def test_error_does_not_expose_key(monkeypatch):
     monkeypatch.delenv('SCOUT_OFFLINE')

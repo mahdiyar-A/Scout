@@ -1,0 +1,37 @@
+sector: finance_insurance
+display_name: Finance and insurance
+match_keywords: [finance, financial services, insurance, assurance, banque, banque, courtier, mutuelle]
+sub_segments:
+  - name: Insurance brokers and agencies
+    size_hint: Independent brokerage or regional network
+    notes: Advise customers, manage policy renewals, coordinate insurer relationships, and maintain client records.
+  - name: Financial and insurance institutions
+    size_hint: Regional institution or established provider
+    notes: Operate controlled services with formal risk, security, and compliance functions.
+buyer_roles:
+  - title: Operations Director
+    cares_about: [service efficiency, process control, customer experience]
+  - title: Compliance or Risk Manager
+    cares_about: [auditability, data governance, regulatory obligations]
+buying_signals:
+  - Recruitment in operations, compliance, or digital delivery
+  - New branch, product, or customer service launch
+  - Public partnership or modernization announcement
+budget_cycle: Purchases may require annual planning, risk review, security assessment, and approval from multiple functions.
+typical_price_tolerance: Validate procurement route and security requirements early; buyers assess full implementation and compliance costs.
+regulation_and_risks:
+  - Financial and insurance activities may be subject to sector-specific authorization and conduct requirements.
+  - Financial, identity, and customer data require robust privacy and security controls.
+pains:
+  - Manual case handling and document checks can slow customer service.
+  - Fragmented systems can make audit trails and operational reporting harder.
+red_flags:
+  - A product that implies regulated financial advice or handling without required authorization.
+  - A solution lacking adequate controls for sensitive customer information.
+vocabulary: [sinistre, contrat, échéance, souscription, conformité, courtage, parcours client]
+search_patterns:
+  - "courtier assurance {region} recrute gestionnaire"
+  - "mutuelle {region} nouveau service numérique"
+  - "assurance France recrutement conformité transformation"
+sources_used: [https://acpr.banque-france.fr/, https://www.amf-france.org/, https://www.cnil.fr/fr/rgpd-et-professionnels]
+reviewed_by_human: true

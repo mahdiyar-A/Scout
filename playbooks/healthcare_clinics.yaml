@@ -1,0 +1,37 @@
+sector: healthcare_clinics
+display_name: Independent healthcare clinics
+match_keywords: [clinic, clinique, cabinet médical, cabinet dentaire, kinésithérapie, healthcare]
+sub_segments:
+  - name: Independent dental practices
+    size_hint: One or several practice locations
+    notes: Combine clinical work with appointment, staffing, billing, and patient administration.
+  - name: Physiotherapy and outpatient clinics
+    size_hint: Independent practice or multi-practitioner clinic
+    notes: Coordinate practitioner availability, rooms, and recurring appointments.
+buyer_roles:
+  - title: Practice Manager
+    cares_about: [staff schedules, appointment flow, administrative workload]
+  - title: Practice Owner
+    cares_about: [service continuity, operating costs, patient experience]
+buying_signals:
+  - Recruitment of practitioners or administrative staff
+  - Opening, relocation, or expansion of a practice
+  - Adoption of a new practice management or patient scheduling system
+budget_cycle: Usually considered by the practice owner or manager when operational needs or software contracts change.
+typical_price_tolerance: Be sensitive to independent-practice budgets and show a clear reduction in administrative effort.
+regulation_and_risks:
+  - Patient information is sensitive personal data; health data processing can trigger additional GDPR obligations.
+  - Clinical workflow changes must not compromise care continuity or practitioner autonomy.
+pains:
+  - Manual rota changes can create coverage gaps and repetitive administration.
+  - Coordinating rooms, practitioners, and appointment demand can be complex.
+red_flags:
+  - A product requiring patient data when the use case only needs staff scheduling.
+  - A target customer that is not a healthcare provider or clinic operator.
+vocabulary: [cabinet, praticien, patientèle, créneau, planning, permanence, prise de rendez-vous]
+search_patterns:
+  - "cabinet dentaire {region} recrute secrétaire médicale"
+  - "clinique {region} ouverture nouveau cabinet"
+  - "cabinet de kinésithérapie {region} recrutement praticien"
+sources_used: [https://www.cnil.fr/fr/rgpd-et-professionnels, https://www.has-sante.fr/, https://www.ameli.fr/]
+reviewed_by_human: true

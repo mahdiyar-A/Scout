@@ -1,0 +1,37 @@
+sector: public_sector
+display_name: Public sector and local government
+match_keywords: [public sector, secteur public, collectivité, mairie, commune, administration, service public]
+sub_segments:
+  - name: Municipal and inter-municipal services
+    size_hint: Local authority or shared service organization
+    notes: Deliver resident-facing services and manage local infrastructure and administration.
+  - name: Public agencies and institutions
+    size_hint: Local or national public body
+    notes: Operate a defined public mission under formal governance and procurement controls.
+buyer_roles:
+  - title: Digital Transformation Director
+    cares_about: [service quality, interoperability, security, accessibility]
+  - title: Department or Service Manager
+    cares_about: [service continuity, workload, resident needs]
+buying_signals:
+  - Published procurement notice or consultation
+  - Publicly announced service modernization or digital program
+  - New public facility or service opening
+budget_cycle: Procurement calendars, approved budgets, and formal authorization determine purchase timing.
+typical_price_tolerance: Expect transparent pricing, procurement documentation, accessibility, security, and long evaluation timelines.
+regulation_and_risks:
+  - Public procurement rules and records obligations may apply.
+  - Accessibility, data protection, security, and public-service continuity must be considered.
+pains:
+  - Legacy processes can make service delivery and cross-department coordination difficult.
+  - Procurement and compliance requirements add work to technology adoption.
+red_flags:
+  - A product lacking required accessibility, security, or procurement documentation.
+  - A prospect without authority to procure or sponsor the relevant service.
+vocabulary: [collectivité, délibération, marché public, usager, service public, consultation, territoire]
+search_patterns:
+  - "marché public {region} dématérialisation services"
+  - "collectivité {region} recrute responsable numérique"
+  - "mairie {region} ouverture nouveau service public"
+sources_used: [https://www.boamp.fr/, https://www.economie.gouv.fr/daj/commande-publique, https://www.cnil.fr/fr/collectivites]
+reviewed_by_human: true

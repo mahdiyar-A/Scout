@@ -1,0 +1,37 @@
+sector: logistics
+display_name: Logistics and transport
+match_keywords: [logistics, logistique, transport, freight, supply chain, entrepôt]
+sub_segments:
+  - name: Road freight operators
+    size_hint: Local, regional, or national transport firms
+    notes: Plan vehicles, drivers, routes, customer requirements, and delivery exceptions.
+  - name: Warehousing and fulfilment providers
+    size_hint: Operators managing one or more warehouses
+    notes: Coordinate storage, picking, dispatch, inventory, and service-level reporting.
+buyer_roles:
+  - title: Operations Director
+    cares_about: [on-time delivery, capacity planning, operating cost]
+  - title: Warehouse Manager
+    cares_about: [throughput, inventory accuracy, shift coordination]
+buying_signals:
+  - Opening or expansion of a warehouse or distribution site
+  - Hiring drivers, dispatchers, or warehouse operations staff
+  - New contract or service-area announcement
+budget_cycle: Often linked to contract awards, fleet or facility planning, and annual operating budgets.
+typical_price_tolerance: Demonstrate measurable operational value and fit with existing transport or warehouse systems.
+regulation_and_risks:
+  - Transport and storage operations have sector-specific safety, licensing, and traceability requirements.
+  - Location and worker-monitoring data require proportionate and transparent handling.
+pains:
+  - Disruptions and exceptions require coordination across dispatch, drivers, warehouses, and customers.
+  - Inventory and delivery status can be fragmented across systems.
+red_flags:
+  - A buyer without operational control over the relevant transport or warehouse workflow.
+  - A product that depends on integrations unavailable in the prospect's environment.
+vocabulary: [entrepôt, affrètement, tournée, quai, préparation de commandes, dernier kilomètre, transporteur]
+search_patterns:
+  - "logistique {region} ouverture entrepôt"
+  - "transporteur {region} recrute exploitant transport"
+  - "plateforme logistique France nouveau site"
+sources_used: [https://www.insee.fr/fr/metadonnees/nafr2/section/H, https://www.ecologie.gouv.fr/politiques-publiques/transport-routier-marchandises]
+reviewed_by_human: true

@@ -1,0 +1,2 @@
+# Mahdiyar: merge this runtime dependency into requirements.txt.
+fpdf2>=2.7
