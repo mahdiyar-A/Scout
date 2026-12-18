@@ -9,3 +9,4 @@ python-dotenv>=1.0
 streamlit>=1.40
 markdown>=3.6
 pytest>=8.0
+fpdf2>=2.7

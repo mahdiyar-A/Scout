@@ -408,13 +408,29 @@ def step_checkpoint_c() -> None:
             texts[b.candidate_id] = c1.text_area("Edit", key=key, height=520, label_visibility="collapsed")
             with c2.container(border=True, height=520):
                 st.markdown(safe_md(texts[b.candidate_id], {e.url for e in b.sources}))
-            st.download_button("Download this brief (.md)", texts[b.candidate_id],
+            d1, d2 = st.columns(2)
+            d1.download_button("Download this brief (.md)", texts[b.candidate_id],
                                file_name=f"{safe_filename(b.company)}.md", key=f"dl_{b.candidate_id}")
+            try:
+                from scout.export.pdf import brief_to_pdf
+                d2.download_button("Download as one-page PDF", brief_to_pdf(texts[b.candidate_id]),
+                                   file_name=f"{safe_filename(b.company)}.pdf", mime="application/pdf",
+                                   key=f"pdf_{b.candidate_id}")
+            except Exception as exc:  # export must never break the review screen
+                d2.caption(f"PDF export unavailable: {exc}")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for b in briefs:
             z.writestr(f"{safe_filename(b.company)}_{b.candidate_id[:6]}.md", texts[b.candidate_id])
-    st.download_button("Download all briefs (.zip)", buf.getvalue(), file_name="scout_briefs.zip")
+    z1, z2 = st.columns(2)
+    z1.download_button("Download all briefs (.zip)", buf.getvalue(), file_name="scout_briefs.zip")
+    try:
+        from scout.export.pitch import render_deck_html
+        if run.profile is not None:
+            z2.download_button("Download pitch deck (.html)", render_deck_html(briefs, run.profile),
+                               file_name="scout_pitch_deck.html", mime="text/html")
+    except Exception as exc:
+        z2.caption(f"Pitch deck unavailable: {exc}")
     if st.session_state.replay:
         st.caption("Replay mode: this is a saved run, nothing new was called.")
         return

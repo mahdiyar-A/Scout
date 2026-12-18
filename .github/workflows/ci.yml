@@ -16,9 +16,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-daniel.txt
-      - run: python -m pip install -r requirements.txt -r requirements-daniel.txt
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
       - run: python -m pytest -q
       - run: python -m scout.playbook_check playbooks/
