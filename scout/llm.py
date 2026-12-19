@@ -89,6 +89,9 @@ class Router:
                     if status == 400 and 'json' in str(exc).lower() and attempt == 0:
                         json_mode = False  # provider-side JSON mode rejected the output: ask again in plain mode, parse it ourselves
                         continue
+                    if status in (500, 502, 503) and provider == 'gemini' and attempt == 0:
+                        time.sleep(2.0)  # Gemini's free tier returns 503 when briefly overloaded
+                        continue
                     if status == 429 and provider in ('groq', 'openrouter') and attempt == 0:
                         headers = getattr(getattr(exc, 'response', None), 'headers', {}) or {}
                         try:

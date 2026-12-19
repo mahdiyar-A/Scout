@@ -18,11 +18,15 @@ tiers:
     - {provider: ollama, model: 'qwen3:8b'}
   long:
     - {provider: gemini, model: gemini-3.5-flash-lite}
+    - {provider: gemini, model: gemini-flash-lite-latest}
+    - {provider: groq, model: openai/gpt-oss-120b}
     - {provider: openrouter, model: 'deepseek/deepseek-chat-v3.1:free'}
     - {provider: ollama, model: 'qwen3:8b'}
-  judge:
-    - {provider: groq, model: qwen/qwen3.8-27b}
+  judge:   # a different model family from the gpt-oss research models; gpt-oss is the last resort and is flagged in the app
     - {provider: gemini, model: gemini-3.5-flash-lite}
+    - {provider: gemini, model: gemini-flash-lite-latest}
+    - {provider: groq, model: qwen/qwen3.8-27b}
     - {provider: openrouter, model: 'deepseek/deepseek-chat-v3.1:free'}
+    - {provider: groq, model: openai/gpt-oss-120b}
     - {provider: ollama, model: 'qwen3:8b'}
 budgets: {max_llm_calls: 80, max_pages: 40, max_searches: 36, page_token_limit: 3000}
