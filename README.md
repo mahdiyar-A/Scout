@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://scout-prospects.streamlit.app"><b>Try it live</b></a> ·
   <a href="media/scout_demo.mp4">Watch the 90-second demo</a> ·
   <a href="#quick-start">Run it in 2 minutes</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
@@ -75,8 +76,9 @@ Scout is a team of six specialised AI agents with three human checkpoints betwee
 
 - **No invented companies.** Discovery starts from official registers. Every candidate's website must load, must not be parked, and must name the company. Unverifiable candidates are listed under *Dropped, and why*.
 - **No invented evidence.** Quotes are the real search snippets, never model paraphrases. A cited URL must be one the search actually returned. A score above zero on any criterion must cite a snippet, or it is flagged as an unsupported claim and removed from the total.
-- **An independent judge.** The Fit Judge runs on a different model family from the Scout, at temperature 0, against a fixed rubric (need 30, segment match 20, ability to buy 20, timing 15, reachability 15).
+- **An independent judge.** The Fit Judge runs on a different model family from the Scout (Gemini judging `gpt-oss` research; the app tells you on Checkpoint B if a fallback broke that), at temperature 0, against a fixed rubric (need 30, segment match 20, ability to buy 20, timing 15, reachability 15).
 - **A built-in skeptic.** Every assessment carries a devil's advocate line, and every brief ends with risks, unknowns and questions to validate.
+- **Measured, not estimated.** [evals/live_report.md](evals/live_report.md) has two full live runs on free tiers with time, tokens, rate-limit failures and the fixes they led to.
 - **Full trace.** Every AI call is logged with provider, model, tokens and latency, and every run is saved to `runs/<id>/` so it can be replayed step by step.
 
 ## Free by design

@@ -147,7 +147,12 @@ class Run:
         if not self.segments:
             raise ValueError('Choose at least one segment')
         excluded = self.constraints.get('never_suggest', []) + self.constraints.get('must_not_suggest', [])
-        self.candidates = find_candidates(self.profile, self.segments, self.ctx, self.url, excluded, self.constraints)
+        # Keep a third of the searches for signals and evidence follow-up: a live run showed discovery using all of them
+        self.ctx.guard.reserve['max_searches'] = self.ctx.guard.budgets['max_searches'] // 3
+        try:
+            self.candidates = find_candidates(self.profile, self.segments, self.ctx, self.url, excluded, self.constraints)
+        finally:
+            self.ctx.guard.reserve.pop('max_searches', None)
         self.assessments = []
         for c in self.candidates:
             if c.status != 'kept':

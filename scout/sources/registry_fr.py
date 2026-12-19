@@ -32,8 +32,14 @@ NAF_HINTS = {
 }
 
 
+GENERIC_HINTS = {'clinic', 'clinique'}  # 'dental clinic' must not pull in hospitals (86.10Z)
+
+
 def naf_codes_for(text: str) -> list[str]:
     text = text.casefold()
+    specific = [code for word, codes in NAF_HINTS.items() if word in text and word not in GENERIC_HINTS for code in codes]
+    if specific:
+        return list(dict.fromkeys(specific))
     return list(dict.fromkeys(code for word, codes in NAF_HINTS.items() if word in text for code in codes))
 
 
@@ -102,7 +108,8 @@ class FrenchRegistrySource:
         while len(hits) < query.limit:
             data = request(self.name, 'GET', 'https://recherche-entreprises.api.gouv.fr/search', params=params)
             items = data.get('results', [])
-            hits.extend(_hit(x) for x in items)
+            # Sole traders (legal form 1xxx) are registered under a private person's name: never prospect them
+            hits.extend(_hit(x) for x in items if not str(x.get('nature_juridique') or '').startswith('1'))
             if not items or params['page'] >= data.get('total_pages', 1):
                 break
             params['page'] += 1

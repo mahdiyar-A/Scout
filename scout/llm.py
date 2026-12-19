@@ -16,9 +16,10 @@ class BudgetGuard:
     def __init__(self, budgets: dict[str, int] | None = None, trace: RunTrace | None = None):
         self.budgets = budgets or load_settings()['budgets']
         self.trace = trace if trace is not None else RunTrace()
+        self.reserve: dict[str, int] = {}  # held back for later stages, e.g. searches kept for evidence
     def check(self, kind: str) -> None:
         key, used = {'llm': ('max_llm_calls', len(self.trace.calls)), 'pages': ('max_pages', len(self.trace.pages)), 'searches': ('max_searches', len(self.trace.searches))}[kind]
-        if used >= self.budgets[key]:
+        if used >= self.budgets[key] - self.reserve.get(key, 0):
             raise BudgetExceeded(f'{key} budget exceeded')
 
 class MockProvider:
@@ -76,15 +77,17 @@ class Router:
                     record.ok = True
                     return result
                 except (ValidationError, json.JSONDecodeError, ValueError) as exc:
-                    record.error = str(exc)
-                    errors.append(f'{provider}: {exc}')
+                    message = re.sub(r'org_[A-Za-z0-9]+', 'org_…', str(exc))
+                    record.error = message
+                    errors.append(f'{provider}: {message}')
                     if attempt == 0:
                         prompt = user + '\nRepair your previous JSON. Validation error: ' + str(exc) + '\nPrevious response: ' + raw
                         continue
                     break
                 except Exception as exc:
-                    record.error = str(exc)
-                    errors.append(f'{provider}: {exc}')
+                    message = re.sub(r'org_[A-Za-z0-9]+', 'org_…', str(exc))
+                    record.error = message
+                    errors.append(f'{provider}: {message}')
                     status = getattr(exc, 'status_code', None)
                     if status == 400 and 'json' in str(exc).lower() and attempt == 0:
                         json_mode = False  # provider-side JSON mode rejected the output: ask again in plain mode, parse it ourselves
