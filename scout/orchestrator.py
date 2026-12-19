@@ -65,6 +65,80 @@ class Run:
         self.status = 'checkpoint_a'
         self.save()
         return self.profile, self.segments
+    MATERIAL_FIELDS = ('one_liner', 'problem', 'target_customers', 'buyer_type', 'price_signal', 'geography', 'assumptions', 'constraints')
+
+    def material_changes(self, edited_profile: ProductProfile | dict[str, Any]) -> list[str]:
+        """Which strategy-relevant profile fields the founder changed at Checkpoint A."""
+        if self.profile is None:
+            return []
+        edited = ProductProfile.model_validate(edited_profile)
+        return [f for f in self.MATERIAL_FIELDS if getattr(edited, f, None) != getattr(self.profile, f, None)]
+
+    def revise_segments(self, edited_profile: ProductProfile | dict[str, Any]) -> list[Segment]:
+        """Regenerate segments from the corrected profile, keeping the founder's own custom segments."""
+        if self.status != 'checkpoint_a':
+            raise ValueError('Expected checkpoint A')
+        changed = self.material_changes(edited_profile)
+        self.profile = ProductProfile.model_validate(edited_profile)
+        if not changed:
+            return self.segments
+        custom = [s for s in self.segments if s.id.startswith('custom')]
+        self.segments = propose_segments(self.profile, self.ctx, n=4) + custom
+        self.ctx.log('Segments regenerated after your corrections to: ' + ', '.join(changed))
+        self.save()
+        return self.segments
+
+    def _fill_evidence_gap(self, candidate: Candidate, segment: Segment) -> None:
+        """One bounded follow-up search when a candidate has thin evidence; the gap is reported if it stays open."""
+        if len(candidate.evidence) >= 2:
+            return
+        from scout.tools.search import search
+        from scout.verify import is_safe_public_url, sanitize_untrusted
+        from scout.discovery import PERSONAL_PAGE
+        topic = (segment.buying_signals or [segment.name])[0]
+        query = f'"{candidate.name}" {candidate.city or ""} {topic}'.replace('  ', ' ').strip()
+        try:
+            found = search(query, self.ctx.trace, self.ctx.guard, max_results=6, cache=self.ctx.cache)
+        except BudgetExceeded:
+            self.ctx.log(f'Evidence gap left open for {candidate.name}: search budget used up')
+            return
+        except Exception as exc:
+            self.ctx.log(f'Follow-up search failed for {candidate.name} ({type(exc).__name__})')
+            return
+        known = {e.url for e in candidate.evidence}
+        name = candidate.name.casefold()
+        added = 0
+        for item in found:
+            url = str(item.get('url') or '')
+            snippet, _ = sanitize_untrusted(str(item.get('snippet') or ''))
+            title, _ = sanitize_untrusted(str(item.get('title') or ''))
+            if not url or url in known or PERSONAL_PAGE.search(url) or not is_safe_public_url(url):
+                continue
+            on_own_site = bool(candidate.domain) and candidate.domain in url
+            if not on_own_site and name not in f'{title} {snippet}'.casefold():
+                continue  # only keep results that are verifiably about this company
+            from scout.schemas import Evidence
+            candidate.evidence.append(Evidence(source_id=f'g{len(candidate.evidence) + 1}', url=url, title=title[:200], snippet=snippet[:400]))
+            known.add(url)
+            added += 1
+            if added >= 2:
+                break
+        self.ctx.log(f'Follow-up research on {candidate.name}: ' + (f'{added} new source(s)' if added else 'no reliable new source, gap reported'))
+
+    def judge_independence(self) -> dict[str, Any]:
+        """Which models actually extracted and judged, and whether the judge really was a different model family."""
+        def family(model: str) -> str:
+            m = model.lower()
+            for key in ('gpt-oss', 'qwen', 'llama', 'gemini', 'deepseek', 'mistral', 'mock'):
+                if key in m:
+                    return key
+            return m.split('/')[0]
+        ok = [c for c in self.ctx.trace.calls if c.ok]
+        judges = {c.model for c in ok if c.tier == 'judge'}
+        others = {c.model for c in ok if c.tier in ('fast', 'long')}
+        shared = {family(m) for m in judges} & {family(m) for m in others}
+        return {'judge_models': sorted(judges), 'research_models': sorted(others), 'independent': bool(judges) and not shared}
+
     def submit_checkpoint_a(self, edited_profile: ProductProfile | dict[str, Any], chosen_segment_ids: list[str], custom_segments: list[Segment | dict[str, Any]] | None = None) -> list[Candidate]:
         if self.status != 'checkpoint_a':
             raise ValueError('Expected checkpoint A')
@@ -91,6 +165,7 @@ class Run:
                 pass
             except Exception as exc:  # a signals failure must never break the run
                 self.ctx.log(f'Signals skipped for {c.name}: {type(exc).__name__}')
+            self._fill_evidence_gap(c, segment)
             try:
                 result = assess(self.profile, segment, c, self.ctx)
             except BudgetExceeded:

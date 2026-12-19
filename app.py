@@ -264,13 +264,26 @@ def step_checkpoint_a() -> None:
     n = len(chosen) + (1 if custom.strip() else 0)
     if n > 3:
         st.error("Pick at most 3 segments, so the search stays focused and inside the free budget.")
+    edited = p.model_copy(update={
+        "one_liner": one, "problem": problem, "price_signal": price, "geography": geo,
+        "target_customers": [t.strip() for t in targets.splitlines() if t.strip()],
+        "assumptions": [a for a in p.assumptions if a not in wrong],
+        "constraints": list(p.constraints) + [f"Founder says this is wrong: {a}" for a in wrong],
+    })
+    changed = run.material_changes(edited) if hasattr(run, "material_changes") and not st.session_state.replay else []
+    if changed:
+        st.info("You corrected: " + ", ".join(c.replace("_", " ") for c in changed)
+                + ". The segments above were proposed before your corrections.")
+        if st.button("Update segments from my corrections"):
+            with st.spinner("Re-thinking the segments with your corrections..."):
+                try:
+                    run.revise_segments(edited)
+                    for k in [k for k in st.session_state if str(k).startswith(("seg_", "assume_"))]:
+                        del st.session_state[k]
+                    st.rerun()
+                except Exception as exc:
+                    show_error("updating the segments", exc)
     if st.button("Search for prospects", type="primary", disabled=not (1 <= n <= 3)):
-        edited = p.model_copy(update={
-            "one_liner": one, "problem": problem, "price_signal": price, "geography": geo,
-            "target_customers": [t.strip() for t in targets.splitlines() if t.strip()],
-            "assumptions": [a for a in p.assumptions if a not in wrong],
-            "constraints": list(p.constraints) + [f"Founder says this is wrong: {a}" for a in wrong],
-        })
         st.session_state.step = 2
         st.session_state.pending_a = (edited, chosen, [custom.strip()] if custom.strip() else [])
         st.rerun()
@@ -330,6 +343,15 @@ def step_checkpoint_b() -> None:
             "reject_reason": st.column_config.SelectboxColumn("Reject because", options=REJECT_REASONS),
             "id": None,
         })
+    if hasattr(run, "judge_independence"):
+        ji = run.judge_independence()
+        if ji["judge_models"]:
+            if ji["independent"]:
+                st.caption("Independent check: scores came from " + ", ".join(ji["judge_models"])
+                           + ", a different model family from the research models (" + ", ".join(ji["research_models"]) + ").")
+            else:
+                st.warning("Heads-up: on this run the judge fell back to the same model family as the research step ("
+                           + ", ".join(ji["judge_models"]) + "), so the scoring is not fully independent.")
     st.markdown("### Why? Check the reasoning")
     for c in kept:
         a = amap.get(c.id)
